@@ -1,0 +1,182 @@
+/* ============================================================
+   components/Feedback.css -- Badges, Alerts, Skeletons & Modal
+   ============================================================ */
+
+/* --- Status & Type Badges (rectangular, 4px radius) --- */
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.22rem 0.55rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border: 1px solid transparent;
+  line-height: 1.2;
+}
+
+.badge-lost {
+  background-color: var(--color-lost-bg);
+  color: var(--color-lost-text);
+  border-color: var(--color-lost-border);
+}
+
+.badge-found {
+  background-color: var(--color-found-bg);
+  color: var(--color-found-text);
+  border-color: var(--color-found-border);
+}
+
+.badge-open {
+  background-color: var(--color-open-bg);
+  color: var(--color-open-text);
+  border-color: var(--color-open-border);
+}
+
+.badge-resolved {
+  background-color: var(--color-resolved-bg);
+  color: var(--color-resolved-text);
+  border-color: var(--color-resolved-border);
+}
+
+.badge-neutral {
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  border-color: var(--color-border-strong);
+}
+
+/* --- Alerts --- */
+.error-message {
+  background-color: var(--color-lost-bg);
+  color: var(--color-lost-text);
+  padding: 0.8rem 0.95rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1rem;
+  border: 1px solid var(--color-lost-border);
+  font-size: 0.925rem;
+  font-weight: 500;
+}
+
+.error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.success-message {
+  background-color: var(--color-resolved-bg);
+  color: var(--color-resolved-text);
+  padding: 0.8rem 0.95rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1rem;
+  border: 1px solid var(--color-resolved-border);
+  font-size: 0.925rem;
+  font-weight: 500;
+}
+
+.field-error {
+  margin-top: 0.5rem;
+  margin-bottom: 0;
+}
+
+/* --- Loading Spinner --- */
+.loading-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2.5rem 1rem;
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--color-border-strong);
+  border-top-color: var(--color-brand);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- Loading Skeletons --- */
+.skeleton-block {
+  background-color: var(--color-bg-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.skeleton-media {
+  height: 180px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.skeleton-badge {
+  width: 68px;
+  height: 22px;
+}
+
+.skeleton-title {
+  width: 78%;
+  height: 20px;
+  margin-top: 0.75rem;
+}
+
+.skeleton-line {
+  width: 100%;
+  height: 14px;
+  margin-top: 0.6rem;
+}
+
+.skeleton-line-short {
+  width: 62%;
+  height: 14px;
+  margin-top: 0.45rem;
+}
+
+.skeleton-detail-media {
+  min-height: 300px;
+}
+
+/* --- Confirm Modal Dialog --- */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 50;
+}
+
+.dialog-box {
+  width: 100%;
+  max-width: 440px;
+  box-shadow: var(--shadow-dialog);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+

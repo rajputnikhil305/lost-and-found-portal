@@ -1,9 +1,10 @@
 // ============================================================
-// pages/Login.jsx -- User Login Page
+// pages/Login.jsx -- User Login Page (Inline Validation)
 // ============================================================
 
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import ErrorMessage from "../components/ErrorMessage";
 import { useAuth } from "../context/AuthContext";
 import { getApiErrorMessage } from "../services/api";
 
@@ -14,13 +15,14 @@ function Login() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const redirectPath = location.state?.from?.pathname || "/account";
+  const redirectPath = location.state?.from?.pathname || "/my-reports";
 
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
-  const [errorMessage, setErrorMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [serverError, setServerError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isLoading && isAuthenticated) {
@@ -30,32 +32,38 @@ function Login() {
   function handleChange(event) {
     const { name, value } = event.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    if (errorMessage) {
-      setErrorMessage("");
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: "" }));
+    }
+    if (serverError) {
+      setServerError("");
     }
   }
 
   function validateForm() {
+    const errors = {};
     if (!EMAIL_REGEX.test(formData.email.trim())) {
-      return "Please enter a valid email address.";
+      errors.email = "Please enter a valid email address.";
     }
     if (!formData.password) {
-      return "Password is required.";
+      errors.password = "Password is required.";
     }
-    return "";
+    return errors;
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setErrorMessage("");
+    setServerError("");
 
-    const validationError = validateForm();
-    if (validationError) {
-      setErrorMessage(validationError);
+    const errors = validateForm();
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
       return;
     }
 
+    setFieldErrors({});
     setIsSubmitting(true);
+
     try {
       await login({
         email: formData.email.trim(),
@@ -63,7 +71,7 @@ function Login() {
       });
       navigate(redirectPath, { replace: true });
     } catch (error) {
-      setErrorMessage(
+      setServerError(
         getApiErrorMessage(error, "Login failed. Please try again.")
       );
     } finally {
@@ -76,14 +84,10 @@ function Login() {
       <div className="card auth-card">
         <h1>Log In</h1>
         <p className="muted-text">
-          Sign in to manage your lost and found item reports.
+          Sign in to report lost or found items and manage your listings.
         </p>
 
-        {errorMessage && (
-          <div className="error-message" role="alert">
-            {errorMessage}
-          </div>
-        )}
+        <ErrorMessage message={serverError} />
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="form-group">
@@ -97,8 +101,17 @@ function Login() {
               placeholder="you@example.com"
               autoComplete="email"
               disabled={isSubmitting}
+              aria-invalid={Boolean(fieldErrors.email)}
+              aria-describedby={
+                fieldErrors.email ? "login-email-error" : undefined
+              }
               required
             />
+            {fieldErrors.email && (
+              <p id="login-email-error" className="inline-error" role="alert">
+                {fieldErrors.email}
+              </p>
+            )}
           </div>
 
           <div className="form-group">
@@ -112,8 +125,21 @@ function Login() {
               placeholder="Enter your password"
               autoComplete="current-password"
               disabled={isSubmitting}
+              aria-invalid={Boolean(fieldErrors.password)}
+              aria-describedby={
+                fieldErrors.password ? "login-password-error" : undefined
+              }
               required
             />
+            {fieldErrors.password && (
+              <p
+                id="login-password-error"
+                className="inline-error"
+                role="alert"
+              >
+                {fieldErrors.password}
+              </p>
+            )}
           </div>
 
           <button
@@ -134,4 +160,3 @@ function Login() {
 }
 
 export default Login;
-

@@ -8,7 +8,7 @@
 // ============================================================
 
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getApiErrorMessage } from "../services/api";
 
@@ -81,6 +81,18 @@ function Account() {
         </dl>
 
         <div className="action-row">
+          <Link to="/my-reports" className="btn btn-secondary">
+            View My Reports
+          </Link>
+
+          <Link to="/report?type=lost" className="btn btn-secondary">
+            Report Lost Item
+          </Link>
+
+          <Link to="/report?type=found" className="btn btn-secondary">
+            Report Found Item
+          </Link>
+
           <button
             type="button"
             className="btn btn-primary"

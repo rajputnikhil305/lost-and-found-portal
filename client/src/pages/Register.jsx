@@ -1,9 +1,10 @@
 // ============================================================
-// pages/Register.jsx -- User Registration Page
+// pages/Register.jsx -- User Registration Page (Inline Validation)
 // ============================================================
 
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
+import ErrorMessage from "../components/ErrorMessage";
 import { useAuth } from "../context/AuthContext";
 import { getApiErrorMessage } from "../services/api";
 
@@ -19,53 +20,60 @@ function Register() {
     password: "",
     confirmPassword: "",
   });
-  const [errorMessage, setErrorMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [serverError, setServerError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isLoading && isAuthenticated) {
-    return <Navigate to="/account" replace />;
+    return <Navigate to="/my-reports" replace />;
   }
 
   function handleChange(event) {
     const { name, value } = event.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    if (errorMessage) {
-      setErrorMessage("");
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: "" }));
+    }
+    if (serverError) {
+      setServerError("");
     }
   }
 
   function validateForm() {
+    const errors = {};
     const trimmedName = formData.name.trim();
     const trimmedEmail = formData.email.trim();
 
-    if (trimmedName.length < 2) {
-      return "Name must be at least 2 characters long.";
+    if (trimmedName.length < 2 || trimmedName.length > 60) {
+      errors.name = "Name must be between 2 and 60 characters.";
     }
     if (!EMAIL_REGEX.test(trimmedEmail)) {
-      return "Please enter a valid email address.";
+      errors.email = "Please enter a valid email address.";
     }
     if (formData.password.length < 6) {
-      return "Password must be at least 6 characters long.";
+      errors.password = "Password must be at least 6 characters long.";
     }
     if (formData.password !== formData.confirmPassword) {
-      return "Passwords do not match.";
+      errors.confirmPassword = "Passwords do not match.";
     }
-    return "";
+    return errors;
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setErrorMessage("");
+    setServerError("");
     setSuccessMessage("");
 
-    const validationError = validateForm();
-    if (validationError) {
-      setErrorMessage(validationError);
+    const errors = validateForm();
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
       return;
     }
 
+    setFieldErrors({});
     setIsSubmitting(true);
+
     try {
       const result = await register({
         name: formData.name.trim(),
@@ -73,9 +81,9 @@ function Register() {
         password: formData.password,
       });
       setSuccessMessage(result.message || "Account created successfully.");
-      navigate("/account", { replace: true });
+      navigate("/my-reports", { replace: true });
     } catch (error) {
-      setErrorMessage(
+      setServerError(
         getApiErrorMessage(error, "Registration failed. Please try again.")
       );
     } finally {
@@ -91,11 +99,7 @@ function Register() {
           Register with your email to post lost or found item reports.
         </p>
 
-        {errorMessage && (
-          <div className="error-message" role="alert">
-            {errorMessage}
-          </div>
-        )}
+        <ErrorMessage message={serverError} />
 
         {successMessage && (
           <div className="success-message" role="status">
@@ -115,8 +119,17 @@ function Register() {
               placeholder="Enter your full name"
               autoComplete="name"
               disabled={isSubmitting}
+              aria-invalid={Boolean(fieldErrors.name)}
+              aria-describedby={
+                fieldErrors.name ? "register-name-error" : undefined
+              }
               required
             />
+            {fieldErrors.name && (
+              <p id="register-name-error" className="inline-error" role="alert">
+                {fieldErrors.name}
+              </p>
+            )}
           </div>
 
           <div className="form-group">
@@ -130,8 +143,21 @@ function Register() {
               placeholder="you@example.com"
               autoComplete="email"
               disabled={isSubmitting}
+              aria-invalid={Boolean(fieldErrors.email)}
+              aria-describedby={
+                fieldErrors.email ? "register-email-error" : undefined
+              }
               required
             />
+            {fieldErrors.email && (
+              <p
+                id="register-email-error"
+                className="inline-error"
+                role="alert"
+              >
+                {fieldErrors.email}
+              </p>
+            )}
           </div>
 
           <div className="form-group">
@@ -145,8 +171,26 @@ function Register() {
               placeholder="At least 6 characters"
               autoComplete="new-password"
               disabled={isSubmitting}
+              aria-invalid={Boolean(fieldErrors.password)}
+              aria-describedby={
+                fieldErrors.password
+                  ? "register-password-error"
+                  : "register-password-hint"
+              }
               required
             />
+            <span id="register-password-hint" className="field-hint">
+              Minimum 6 characters.
+            </span>
+            {fieldErrors.password && (
+              <p
+                id="register-password-error"
+                className="inline-error"
+                role="alert"
+              >
+                {fieldErrors.password}
+              </p>
+            )}
           </div>
 
           <div className="form-group">
@@ -160,8 +204,23 @@ function Register() {
               placeholder="Re-enter your password"
               autoComplete="new-password"
               disabled={isSubmitting}
+              aria-invalid={Boolean(fieldErrors.confirmPassword)}
+              aria-describedby={
+                fieldErrors.confirmPassword
+                  ? "register-confirm-error"
+                  : undefined
+              }
               required
             />
+            {fieldErrors.confirmPassword && (
+              <p
+                id="register-confirm-error"
+                className="inline-error"
+                role="alert"
+              >
+                {fieldErrors.confirmPassword}
+              </p>
+            )}
           </div>
 
           <button
@@ -182,4 +241,3 @@ function Register() {
 }
 
 export default Register;
-

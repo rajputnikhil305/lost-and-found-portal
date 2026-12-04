@@ -100,6 +100,11 @@ const itemSchema = new mongoose.Schema(
         message: "imageUrl must be a valid /uploads/ path or HTTP/HTTPS URL",
       },
     },
+    imagePublicId: {
+      type: String,
+      default: null,
+      trim: true,
+    },
     status: {
       type: String,
       trim: true,

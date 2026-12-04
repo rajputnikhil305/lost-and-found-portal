@@ -70,7 +70,7 @@ app.get("/api/health", (req, res) => {
 // 5. API routes
 // ----------------------------------------------------------
 app.use("/api/auth", require("./routes/authRoutes"));
-// app.use("/api/items", require("./routes/itemRoutes"));
+app.use("/api/items", require("./routes/itemRoutes"));
 
 // Handle unknown API routes cleanly instead of returning HTML
 app.use("/api", (req, res) => {
@@ -84,10 +84,25 @@ app.use("/api", (req, res) => {
 // 6. Centralized error handler
 // ----------------------------------------------------------
 app.use((err, req, res, next) => {
-  const statusCode = err.statusCode || 500;
-  const message = err.message || "Internal server error";
+  let statusCode = err.statusCode || 500;
+  let message = err.message || "Internal server error";
 
-  console.error(`[ERROR] ${req.method} ${req.originalUrl} -- ${message}`);
+  if (err.type === "entity.parse.failed") {
+    statusCode = 400;
+    message = "Invalid JSON payload.";
+  } else if (err.name === "CastError") {
+    statusCode = 400;
+    message = "Invalid resource identifier.";
+  } else if (err.name === "ValidationError") {
+    statusCode = 400;
+    const firstError = Object.values(err.errors || {})[0];
+    message = firstError ? firstError.message : "Validation failed.";
+  } else if (statusCode >= 500 && !err.isOperational) {
+    // Avoid exposing unexpected internal error details to clients
+    message = "Internal server error";
+  }
+
+  console.error(`[ERROR] ${req.method} ${req.originalUrl} -- ${err.message}`);
   if (process.env.NODE_ENV !== "production") {
     console.error(err.stack);
   }
