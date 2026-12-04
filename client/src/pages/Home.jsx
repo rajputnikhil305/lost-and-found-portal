@@ -1,5 +1,5 @@
 // ============================================================
-// pages/Home.jsx -- Welcoming Homepage & Recent Campus Reports
+// pages/Home.jsx -- Minimal Phone-First Homepage
 // ============================================================
 
 import { useCallback, useEffect, useState } from "react";
@@ -8,12 +8,10 @@ import ErrorMessage from "../components/ErrorMessage";
 import ItemCard from "../components/ItemCard";
 import { ItemGridSkeleton } from "../components/LoadingSkeleton";
 import SearchBar from "../components/SearchBar";
-import { useAuth } from "../context/AuthContext";
 import { getApiErrorMessage, itemService } from "../services/api";
 import "./Home.css";
 
 function Home() {
-  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   const [quickSearch, setQuickSearch] = useState("");
@@ -56,56 +54,20 @@ function Home() {
   return (
     <div className="container page-section">
       <section className="card hero-card">
-        <p className="hero-eyebrow">Campus Community Lost &amp; Found</p>
-        <h1>Reunite with misplaced belongings across campus</h1>
+        <p className="hero-eyebrow">Campus Lost &amp; Found</p>
+        <h1>Lost something? Found something?</h1>
         <p className="hero-lead">
-          Post a report when you misplace an item or turn something in, search
-          active listings by keyword or building, and coordinate directly with
-          the reporter.
+          Post a quick report with location and photo, or search active campus
+          listings to contact the owner or finder.
         </p>
 
         <div className="hero-actions">
-          <Link to="/browse" className="btn btn-primary">
-            Browse All Reports
-          </Link>
           <Link to="/report?type=lost" className="btn btn-secondary">
-            Report Lost Item
+            Report Lost
           </Link>
-          <Link to="/report?type=found" className="btn btn-secondary">
-            Report Found Item
+          <Link to="/report?type=found" className="btn btn-primary">
+            Report Found
           </Link>
-          {!isAuthenticated && (
-            <Link to="/register" className="btn btn-secondary">
-              Create an Account
-            </Link>
-          )}
-        </div>
-
-        <div className="steps-grid">
-          <div className="step-item">
-            <span className="step-number">Step 1</span>
-            <h2>Post a Lost or Found Report</h2>
-            <p>
-              Describe the item, where it was last seen or found, and attach a
-              clear photo to help verify ownership.
-            </p>
-          </div>
-          <div className="step-item">
-            <span className="step-number">Step 2</span>
-            <h2>Search and Filter Listings</h2>
-            <p>
-              Filter open reports by Lost or Found, item category, and campus
-              location without scrolling through irrelevant posts.
-            </p>
-          </div>
-          <div className="step-item">
-            <span className="step-number">Step 3</span>
-            <h2>Contact &amp; Mark Resolved</h2>
-            <p>
-              Reach out using the reporter email on the detail page and mark
-              your own listing as resolved once returned.
-            </p>
-          </div>
         </div>
       </section>
 
@@ -115,7 +77,7 @@ function Home() {
           onChange={setQuickSearch}
           onSubmit={handleQuickSearchSubmit}
           onClear={() => setQuickSearch("")}
-          placeholder="Search recent lost or found items (e.g. calculator, keys, library)..."
+          placeholder="Search items (e.g. keys, wallet, charger)..."
         />
       </section>
 
@@ -123,7 +85,7 @@ function Home() {
         <div className="section-header">
           <h2>Recent Open Reports</h2>
           <Link to="/browse" className="btn btn-secondary btn-sm">
-            View All &amp; Filter
+            See All
           </Link>
         </div>
 
@@ -138,8 +100,8 @@ function Home() {
               When campus members report lost or found belongings, the latest
               open reports appear here.
             </p>
-            <Link to="/report" className="btn btn-primary">
-              Report an Item
+            <Link to="/report?type=lost" className="btn btn-primary">
+              Post First Report
             </Link>
           </div>
         ) : (
@@ -149,6 +111,41 @@ function Home() {
             ))}
           </div>
         )}
+      </section>
+
+      <section className="card how-it-works-card">
+        <h2>How It Works</h2>
+        <div className="steps-grid">
+          <div className="step-item">
+            <span className="step-number">1</span>
+            <div>
+              <h3>Report</h3>
+              <p>
+                Post a Lost or Found item with location, date, and an optional
+                photo.
+              </p>
+            </div>
+          </div>
+          <div className="step-item">
+            <span className="step-number">2</span>
+            <div>
+              <h3>Connect</h3>
+              <p>
+                Tap I Found This or This Is Mine on any card to message or email
+                directly.
+              </p>
+            </div>
+          </div>
+          <div className="step-item">
+            <span className="step-number">3</span>
+            <div>
+              <h3>Resolve</h3>
+              <p>
+                Mark your report as resolved once the item has been returned.
+              </p>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   );

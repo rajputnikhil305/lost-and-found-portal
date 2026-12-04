@@ -161,18 +161,39 @@ function MyReports() {
                 <div>
                     <h1>My Reports</h1>
                     <p className="muted-text">
-                        Manage the lost and found reports you have submitted, mark items as
-                        resolved, or remove old listings.
+                        Manage your lost and found listings or mark items resolved.
                     </p>
                 </div>
                 <div className="hero-actions">
-                    <Link to="/report?type=lost" className="btn btn-secondary">
-                        Report Lost Item
+                    <Link to="/report?type=lost" className="btn btn-secondary btn-sm">
+                        Report Lost
                     </Link>
-                    <Link to="/report?type=found" className="btn btn-primary">
-                        Report Found Item
+                    <Link to="/report?type=found" className="btn btn-primary btn-sm">
+                        Report Found
                     </Link>
                 </div>
+            </div>
+
+            <div
+                className="quick-type-tabs"
+                style={{ marginBottom: "0.85rem", maxWidth: "320px" }}
+                role="group"
+                aria-label="Filter your reports by status"
+            >
+                {[
+                    { value: "all", label: "All" },
+                    { value: "open", label: "Open" },
+                    { value: "resolved", label: "Resolved" },
+                ].map((tab) => (
+                    <button
+                        key={tab.value}
+                        type="button"
+                        className={`quick-tab${filters.status === tab.value ? " is-active" : ""}`}
+                        onClick={() => handleFilterChange("status", tab.value)}
+                    >
+                        {tab.label}
+                    </button>
+                ))}
             </div>
 
             <section className="card controls-card">

@@ -174,18 +174,16 @@ function ItemDetails() {
       </div>
 
       <article className="card detail-card">
-        <div className="detail-layout">
-          <div className="detail-media">
-            {item.imageUrl ? (
+        <div className={`detail-layout${item.imageUrl ? "" : " detail-layout-single"}`}>
+          {item.imageUrl && (
+            <div className="detail-media">
               <img
                 src={item.imageUrl}
                 alt={item.title}
                 className="detail-image"
               />
-            ) : (
-              <div className="detail-no-image">No photo uploaded</div>
-            )}
-          </div>
+            </div>
+          )}
 
           <div className="detail-content">
             <div className="badge-row">

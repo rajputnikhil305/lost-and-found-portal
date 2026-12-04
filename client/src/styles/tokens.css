@@ -1,5 +1,5 @@
 /* ============================================================
-   styles/tokens.css -- Design System Tokens & Base Reset
+   styles/tokens.css -- Minimal Mobile-First Design Tokens
    ============================================================ */
 
 :root {
@@ -46,11 +46,12 @@
     "Helvetica Neue", Arial, sans-serif;
   --font-mono: Consolas, "Courier New", monospace;
 
-  /* Spacing & Radii (rectangular, crisp corners) */
+  /* Spacing & Radii */
   --radius-sm: 4px;
   --radius-md: 6px;
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-dialog: 0 12px 28px rgba(15, 23, 42, 0.16);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-dialog: 0 12px 28px rgba(15, 23, 42, 0.18);
+  --bottom-nav-height: 58px;
 }
 
 *,
@@ -65,8 +66,9 @@ body {
   font-family: var(--font-sans);
   background-color: var(--color-bg-page);
   color: var(--color-text-primary);
-  line-height: 1.6;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
 a {
@@ -102,4 +104,3 @@ img {
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
-

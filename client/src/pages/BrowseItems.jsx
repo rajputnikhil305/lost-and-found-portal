@@ -149,12 +149,12 @@ function BrowseItems() {
             Search open campus reports by keyword, type, category, or location.
           </p>
         </div>
-        <div className="hero-actions">
-          <Link to="/report?type=lost" className="btn btn-secondary">
-            Report Lost Item
+        <div className="hero-actions page-header-actions">
+          <Link to="/report?type=lost" className="btn btn-secondary btn-sm">
+            Report Lost
           </Link>
-          <Link to="/report?type=found" className="btn btn-primary">
-            Report Found Item
+          <Link to="/report?type=found" className="btn btn-primary btn-sm">
+            Report Found
           </Link>
         </div>
       </div>

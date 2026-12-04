@@ -5,8 +5,12 @@
 .detail-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  gap: 1.75rem;
+  gap: 1.5rem;
   align-items: start;
+}
+
+.detail-layout-single {
+  grid-template-columns: 1fr;
 }
 
 .detail-media {

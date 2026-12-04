@@ -76,3 +76,17 @@
   margin-bottom: 0.75rem;
 }
 
+@media (max-width: 640px) {
+  .contact-dialog-box {
+    max-width: 100%;
+    max-height: 88vh;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .contact-email-actions .btn {
+    flex: 1 1 auto;
+  }
+}
+
