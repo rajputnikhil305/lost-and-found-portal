@@ -1,0 +1,10 @@
+# Dependencies
+node_modules/
+
+# Environment variables (NEVER commit this file)
+.env
+
+# Uploaded images (user-generated content)
+uploads/*
+!uploads/.gitkeep
+
