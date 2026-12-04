@@ -3,16 +3,16 @@
 // ============================================================
 //
 // PURPOSE:
-//   Connects the Express backend to MongoDB using Mongoose.
+//   Connects the Express backend to MongoDB using Mongoose and
+//   caches the connection across serverless invocations (Vercel).
 //   Reads MONGODB_URI and DB_NAME from environment variables so
 //   credentials are never hardcoded in source files.
-//
-// USED BY:
-//   server.js (awaited before app.listen starts accepting traffic)
 // ============================================================
 
 const dns = require("dns");
 const mongoose = require("mongoose");
+
+let cachedConnectionPromise = null;
 
 /**
  * Masks username and password inside any MongoDB URI string
@@ -35,7 +35,7 @@ function sanitizeMessage(message) {
 function validateDatabaseConfig(mongoUri, dbName) {
   if (!mongoUri || !mongoUri.trim()) {
     throw new Error(
-      "MONGODB_URI is missing. Set MONGODB_URI in server/.env before starting the server."
+      "MONGODB_URI is missing. Set MONGODB_URI in server environment variables before starting the server."
     );
   }
 
@@ -45,25 +45,30 @@ function validateDatabaseConfig(mongoUri, dbName) {
     mongoUri.includes("<cluster-url>")
   ) {
     throw new Error(
-      "MONGODB_URI still contains placeholder values. Replace them with real credentials in server/.env."
+      "MONGODB_URI still contains placeholder values. Replace them with real credentials."
     );
   }
 
   if (!dbName || !dbName.trim()) {
     throw new Error(
-      "DB_NAME is missing. Set DB_NAME in server/.env (for example, DB_NAME=lost_and_found_portal)."
+      "DB_NAME is missing. Set DB_NAME in server environment variables (for example, DB_NAME=lost_and_found_portal)."
     );
   }
 }
 
 /**
  * Connects Mongoose to MongoDB and returns the active connection.
+ * Reuses an existing connection or in-flight promise when warm.
  * Throws a sanitized error if configuration is invalid or connection fails.
  */
 async function connectDB(
   mongoUri = process.env.MONGODB_URI,
   dbName = process.env.DB_NAME
 ) {
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+
   validateDatabaseConfig(mongoUri, dbName);
 
   // Some campus or corporate networks block SRV DNS queries required by
@@ -73,20 +78,26 @@ async function connectDB(
     dns.setServers(["8.8.8.8", "8.8.4.4"]);
   }
 
-  try {
-    const conn = await mongoose.connect(mongoUri, {
-      dbName: dbName.trim(),
-      serverSelectionTimeoutMS: 10000,
-    });
-
-    console.log(
-      `MongoDB connected successfully (host: ${conn.connection.host}, db: ${conn.connection.name})`
-    );
-    return conn;
-  } catch (error) {
-    const safeMessage = sanitizeMessage(error.message);
-    throw new Error(`MongoDB connection failed: ${safeMessage}`);
+  if (!cachedConnectionPromise) {
+    cachedConnectionPromise = mongoose
+      .connect(mongoUri, {
+        dbName: dbName.trim(),
+        serverSelectionTimeoutMS: 10000,
+      })
+      .then((conn) => {
+        console.log(
+          `MongoDB connected successfully (host: ${conn.connection.host}, db: ${conn.connection.name})`
+        );
+        return conn;
+      })
+      .catch((error) => {
+        cachedConnectionPromise = null;
+        const safeMessage = sanitizeMessage(error.message);
+        throw new Error(`MongoDB connection failed: ${safeMessage}`);
+      });
   }
+
+  return cachedConnectionPromise;
 }
 
 module.exports = connectDB;

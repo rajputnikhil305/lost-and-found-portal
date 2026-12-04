@@ -2,21 +2,16 @@
 // server.js -- Application Entry Point
 // ============================================================
 //
-// This is the first file that runs when you start the backend.
-// Startup sequence:
-//   1. Load environment variables from .env
-//   2. Register Express middleware (CORS, JSON parsing)
-//   3. Mount health-check and API routes
-//   4. Register centralized error handling
-//   5. Connect to MongoDB FIRST, then start listening for requests
-//
-// HOW TO RUN
-//   Development:  npm run dev   (auto-restarts via nodemon)
-//   Production:   npm start     (plain node)
+// Supports both:
+//   - Local development (`npm run dev` / `node server.js`):
+//     connects to MongoDB first, then listens on PORT.
+//   - Vercel Express service (`module.exports = app`):
+//     ensures cached DB connection on serverless requests.
 // ============================================================
 
 const express = require("express");
 const cors = require("cors");
+const fs = require("fs");
 const path = require("path");
 const dotenv = require("dotenv");
 const mongoose = require("mongoose");
@@ -25,8 +20,6 @@ const connectDB = require("./config/db");
 // ----------------------------------------------------------
 // 1. Load environment variables
 // ----------------------------------------------------------
-// dotenv reads server/.env and populates process.env.
-// This must run before reading process.env values anywhere.
 dotenv.config();
 
 // ----------------------------------------------------------
@@ -37,20 +30,77 @@ const app = express();
 // ----------------------------------------------------------
 // 3. Register middleware
 // ----------------------------------------------------------
-const allowedOrigin = process.env.CLIENT_URL || "http://localhost:5173";
+function buildAllowedOrigins() {
+  const configured = (process.env.CLIENT_URL || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  return new Set([
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:3000",
+    ...configured,
+  ]);
+}
+
+function isOriginAllowed(origin, req) {
+  if (!origin) {
+    return true;
+  }
+
+  if (buildAllowedOrigins().has(origin)) {
+    return true;
+  }
+
+  // Allow same-domain requests routed through Vercel Services rewrites
+  const forwardedHost = req.headers["x-forwarded-host"];
+  const requestHost = forwardedHost || req.headers.host;
+  if (requestHost) {
+    try {
+      const originHost = new URL(origin).host;
+      if (originHost === requestHost) {
+        return true;
+      }
+    } catch {
+      return false;
+    }
+  }
+
+  return false;
+}
 
 app.use(
-  cors({
-    origin: allowedOrigin,
-    credentials: true,
+  cors((req, callback) => {
+    const origin = req.headers.origin;
+    if (isOriginAllowed(origin, req)) {
+      callback(null, { origin: true, credentials: true });
+    } else {
+      callback(null, { origin: false });
+    }
   })
 );
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve uploaded images as static files (used in later upload phase)
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+// Serve local uploads folder if present (legacy local fallback)
+const uploadsDir = path.join(__dirname, "uploads");
+if (fs.existsSync(uploadsDir)) {
+  app.use("/uploads", express.static(uploadsDir));
+}
+
+// In Vercel serverless runtime, ensure MongoDB is connected before routes run
+if (process.env.VERCEL) {
+  app.use(async (req, res, next) => {
+    try {
+      await connectDB();
+      next();
+    } catch (error) {
+      next(error);
+    }
+  });
+}
 
 // ----------------------------------------------------------
 // 4. Health-check route
@@ -98,7 +148,6 @@ app.use((err, req, res, next) => {
     const firstError = Object.values(err.errors || {})[0];
     message = firstError ? firstError.message : "Validation failed.";
   } else if (statusCode >= 500 && !err.isOperational) {
-    // Avoid exposing unexpected internal error details to clients
     message = "Internal server error";
   }
 
@@ -114,7 +163,7 @@ app.use((err, req, res, next) => {
 });
 
 // ----------------------------------------------------------
-// 7. Connect to database first, then start HTTP server
+// 7. Connect to database first, then start HTTP server locally
 // ----------------------------------------------------------
 const PORT = process.env.PORT || 5000;
 
@@ -132,12 +181,12 @@ async function startServer() {
   }
 }
 
-// Start the server only when executed directly (allows tests to import app)
 if (require.main === module) {
   startServer();
 }
 
-module.exports = {
-  app,
-  startServer,
-};
+// Export Express app as default for Vercel while preserving destructuring for tests
+app.app = app;
+app.startServer = startServer;
+
+module.exports = app;
