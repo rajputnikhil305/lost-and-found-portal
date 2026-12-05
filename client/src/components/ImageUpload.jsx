@@ -1,5 +1,5 @@
 // ============================================================
-// components/ImageUpload.jsx -- Reusable Image Picker & Preview
+// components/ImageUpload.jsx -- Editorial Image Upload & Preview
 // ============================================================
 
 import { useEffect, useRef, useState } from "react";
@@ -36,8 +36,7 @@ function ImageUpload({
     };
   }, [selectedFile]);
 
-  function handleSelectFile(event) {
-    const file = event.target.files?.[0] || null;
+  function processFile(file) {
     setValidationError("");
 
     if (!file) {
@@ -68,6 +67,20 @@ function ImageUpload({
     onFileChange(file);
   }
 
+  function handleSelectFile(event) {
+    const file = event.target.files?.[0] || null;
+    processFile(file);
+  }
+
+  function handleDrop(event) {
+    event.preventDefault();
+    if (disabled) return;
+    const file = event.dataTransfer.files?.[0] || null;
+    if (file) {
+      processFile(file);
+    }
+  }
+
   function handleClearSelection() {
     setValidationError("");
     if (inputRef.current) {
@@ -84,14 +97,23 @@ function ImageUpload({
         Item Photo (optional, JPG/PNG/WEBP/GIF up to 5 MB)
       </label>
 
-      <input
-        ref={inputRef}
-        id="item-image-input"
-        type="file"
-        accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif"
-        onChange={handleSelectFile}
-        disabled={disabled}
-      />
+      <div
+        className="upload-dropzone"
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={handleDrop}
+      >
+        <input
+          ref={inputRef}
+          id="item-image-input"
+          type="file"
+          accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif"
+          onChange={handleSelectFile}
+          disabled={disabled}
+        />
+        <span className="field-hint">
+          Choose a clear photo from your device or drag and drop one here.
+        </span>
+      </div>
 
       {validationError && (
         <div className="error-message field-error" role="alert">
@@ -129,4 +151,3 @@ function ImageUpload({
 }
 
 export default ImageUpload;
-

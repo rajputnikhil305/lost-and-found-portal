@@ -8,12 +8,15 @@ import ErrorMessage from "../components/ErrorMessage";
 import ItemForm from "../components/ItemForm";
 import { ItemDetailSkeleton } from "../components/LoadingSkeleton";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 import { getApiErrorMessage, itemService } from "../services/api";
+import "./FormPages.css";
 
 function EditReport() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { showToast } = useToast();
 
   const [item, setItem] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -46,16 +49,16 @@ function EditReport() {
 
     try {
       const data = await itemService.updateItem(id, formData);
+      const msg = data.message || "Item report updated successfully.";
+      showToast(msg, "success");
       navigate(`/items/${data.item.id}`, {
         replace: true,
-        state: {
-          flashMessage: data.message || "Item report updated successfully.",
-        },
+        state: { flashMessage: msg },
       });
     } catch (error) {
-      setServerError(
-        getApiErrorMessage(error, "Could not update item report.")
-      );
+      const msg = getApiErrorMessage(error, "Could not update item report.");
+      setServerError(msg);
+      showToast(msg, "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -101,26 +104,36 @@ function EditReport() {
 
   return (
     <div className="container page-section">
-      <div className="card form-card">
-        <h1>Edit Item Report</h1>
-        <p className="muted-text">
-          Update the details below or upload a replacement photo.
-        </p>
+      <div className="report-page-shell">
+        <div className="breadcrumb-row">
+          <Link to={`/items/${item.id}`} className="back-link">
+            &larr; Back to Item Details
+          </Link>
+        </div>
 
-        <ItemForm
-          initialValues={item}
-          existingImageUrl={item.imageUrl}
-          submitLabel="Save Changes"
-          submittingLabel="Saving changes..."
-          isSubmitting={isSubmitting}
-          serverError={serverError}
-          onSubmit={handleUpdateReport}
-          onCancel={() => navigate(`/items/${item.id}`)}
-        />
+        <div className="report-page-header">
+          <p className="page-eyebrow">Update Listing</p>
+          <h1>Edit Item Report</h1>
+          <p className="muted-text">
+            Refine the details below or upload a replacement photo.
+          </p>
+        </div>
+
+        <div className="card">
+          <ItemForm
+            initialValues={item}
+            existingImageUrl={item.imageUrl}
+            submitLabel="Save Changes"
+            submittingLabel="Saving changes..."
+            isSubmitting={isSubmitting}
+            serverError={serverError}
+            onSubmit={handleUpdateReport}
+            onCancel={() => navigate(`/items/${item.id}`)}
+          />
+        </div>
       </div>
     </div>
   );
 }
 
 export default EditReport;
-

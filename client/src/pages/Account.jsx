@@ -1,19 +1,17 @@
 // ============================================================
-// pages/Account.jsx -- Protected Account Page
-// ============================================================
-//
-// PURPOSE:
-//   Wrapped in <ProtectedRoute> in App.jsx. Demonstrates real
-//   JWT verification via GET /api/auth/me and logout handling.
+// pages/Account.jsx -- Protected Account Profile Page
 // ============================================================
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import ErrorMessage from "../components/ErrorMessage";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 import { getApiErrorMessage } from "../services/api";
 
 function Account() {
   const { user, refreshUser, logout } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
 
   const [statusMessage, setStatusMessage] = useState("");
@@ -27,9 +25,9 @@ function Account() {
 
     try {
       const freshUser = await refreshUser();
-      setStatusMessage(
-        `Session verified with backend for ${freshUser.email}.`
-      );
+      const msg = `Session verified for ${freshUser.email}.`;
+      setStatusMessage(msg);
+      showToast(msg, "success");
     } catch (error) {
       setErrorMessage(
         getApiErrorMessage(error, "Could not verify current session.")
@@ -41,23 +39,20 @@ function Account() {
 
   function handleLogout() {
     logout();
+    showToast("You have been logged out.", "info");
     navigate("/login");
   }
 
   return (
     <div className="container page-section">
-      <div className="card">
-        <h1>Account Profile</h1>
+      <div className="card form-card">
+        <p className="page-eyebrow">Your Profile</p>
+        <h1>Account Details</h1>
         <p className="muted-text">
-          This page is protected. Your user details are loaded from the backend
-          using your JWT token.
+          Signed-in session details verified with the Findly backend.
         </p>
 
-        {errorMessage && (
-          <div className="error-message" role="alert">
-            {errorMessage}
-          </div>
-        )}
+        <ErrorMessage message={errorMessage} />
 
         {statusMessage && (
           <div className="success-message" role="status">
@@ -84,24 +79,20 @@ function Account() {
           <Link to="/my-reports" className="btn btn-secondary">
             View My Reports
           </Link>
-
           <Link to="/report?type=lost" className="btn btn-secondary">
-            Report Lost Item
+            Report Lost
           </Link>
-
           <Link to="/report?type=found" className="btn btn-secondary">
-            Report Found Item
+            Report Found
           </Link>
-
           <button
             type="button"
             className="btn btn-primary"
             onClick={handleVerifySession}
             disabled={isRefreshing}
           >
-            {isRefreshing ? "Verifying..." : "Verify Session with Server"}
+            {isRefreshing ? "Verifying..." : "Verify Session"}
           </button>
-
           <button
             type="button"
             className="btn btn-danger"
@@ -116,4 +107,3 @@ function Account() {
 }
 
 export default Account;
-

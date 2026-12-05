@@ -1,0 +1,211 @@
+/* ============================================================
+   pages/BrowseItems.css -- Desktop Filter Sidebar & Mobile Drawer
+   ============================================================ */
+
+.browse-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.browse-sidebar {
+  position: sticky;
+  top: 88px;
+}
+
+.filter-sidebar-card {
+  padding: 1.35rem;
+}
+
+.filter-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.filter-sidebar-header h2 {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  margin: 0;
+}
+
+.filter-drawer-close {
+  display: none;
+}
+
+.browse-type-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.browse-type-btn {
+  min-height: 38px;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-page);
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.browse-type-btn:hover {
+  background-color: var(--color-bg-subtle);
+}
+
+.browse-type-btn.is-active {
+  background-color: var(--color-brand);
+  color: #FFFFFF;
+  border-color: var(--color-brand);
+}
+
+.browse-type-btn.is-active.is-lost {
+  background-color: var(--color-lost-bg);
+  color: var(--color-lost-text);
+  border-color: var(--color-coral);
+}
+
+.browse-type-btn.is-active.is-found {
+  background-color: var(--color-sage);
+  color: var(--color-brand);
+  border-color: var(--color-brand);
+}
+
+/* Search toolbar above results */
+.browse-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+.browse-search-form {
+  flex: 1;
+  display: flex;
+  gap: 0.55rem;
+}
+
+.browse-search-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-surface);
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--color-text-primary);
+}
+
+.browse-search-form input:focus {
+  outline: none;
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px rgba(36, 91, 69, 0.14);
+}
+
+.browse-mobile-filter-btn {
+  display: none;
+}
+
+/* Active filter chips */
+.active-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-sage-soft);
+  border: 1px solid var(--color-brand-border);
+  color: var(--color-brand);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-chip:hover {
+  background-color: var(--color-sage);
+}
+
+.browse-results .items-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.filter-drawer-backdrop {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .browse-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .browse-mobile-filter-btn {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .filter-drawer-backdrop.is-open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(37, 43, 39, 0.45);
+    z-index: 54;
+  }
+
+  .browse-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(320px, 86vw);
+    z-index: 55;
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+    overflow-y: auto;
+    background-color: var(--color-bg-surface);
+    border-right: 1px solid var(--color-border);
+    box-shadow: var(--shadow-dialog);
+  }
+
+  .browse-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .filter-sidebar-card {
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+    min-height: 100%;
+  }
+
+  .filter-drawer-close {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .browse-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .browse-results .items-grid {
+    grid-template-columns: 1fr;
+  }
+}

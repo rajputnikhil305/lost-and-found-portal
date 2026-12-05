@@ -1,9 +1,10 @@
 // ============================================================
-// pages/ItemDetails.jsx -- Single Item Report Detail View
+// pages/ItemDetails.jsx -- Findly Single Item Detail View
 // ============================================================
 
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import CategoryIcon from "../components/CategoryIcon";
 import ConfirmDialog from "../components/ConfirmDialog";
 import ContactDialog from "../components/ContactDialog";
 import ErrorMessage from "../components/ErrorMessage";
@@ -14,6 +15,7 @@ import {
   formatDisplayDate,
 } from "../constants/itemOptions";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 import { getApiErrorMessage, itemService } from "../services/api";
 import "./ItemDetails.css";
 
@@ -22,6 +24,7 @@ function ItemDetails() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAuthenticated } = useAuth();
+  const { showToast } = useToast();
 
   const [item, setItem] = useState(null);
   const [contacts, setContacts] = useState([]);
@@ -38,6 +41,7 @@ function ItemDetails() {
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [failedImageUrl, setFailedImageUrl] = useState(null);
 
   const loadItem = useCallback(async () => {
     setIsLoading(true);
@@ -64,7 +68,6 @@ function ItemDetails() {
       : item?.createdBy;
   const isOwner = Boolean(isAuthenticated && user && ownerId === user.id);
 
-  // Load incoming responses when the signed-in owner views their report
   useEffect(() => {
     let isMounted = true;
 
@@ -111,11 +114,13 @@ function ItemDetails() {
     try {
       const data = await itemService.updateItemStatus(item.id, nextStatus);
       setItem(data.item);
-      setActionSuccess(data.message || `Item marked as ${nextStatus}.`);
+      const msg = data.message || `Item marked as ${nextStatus}.`;
+      setActionSuccess(msg);
+      showToast(msg, "success");
     } catch (error) {
-      setActionError(
-        getApiErrorMessage(error, "Could not update item status.")
-      );
+      const msg = getApiErrorMessage(error, "Could not update item status.");
+      setActionError(msg);
+      showToast(msg, "error");
     } finally {
       setIsUpdatingStatus(false);
     }
@@ -127,13 +132,17 @@ function ItemDetails() {
     setIsDeleting(true);
 
     try {
-      await itemService.deleteItem(item.id);
+      const data = await itemService.deleteItem(item.id);
       setIsDeleteDialogOpen(false);
+      showToast(data.message || "Report deleted successfully.", "success");
       navigate("/my-reports", { replace: true });
     } catch (error) {
-      setActionError(
-        getApiErrorMessage(error, "Could not delete this item report.")
+      const msg = getApiErrorMessage(
+        error,
+        "Could not delete this item report."
       );
+      setActionError(msg);
+      showToast(msg, "error");
       setIsDeleteDialogOpen(false);
     } finally {
       setIsDeleting(false);
@@ -164,6 +173,7 @@ function ItemDetails() {
 
   const isLost = item.type === "lost";
   const canContact = !isOwner && item.status === "open";
+  const hasImage = Boolean(item.imageUrl) && failedImageUrl !== item.imageUrl;
 
   return (
     <div className="container page-section">
@@ -174,16 +184,24 @@ function ItemDetails() {
       </div>
 
       <article className="card detail-card">
-        <div className={`detail-layout${item.imageUrl ? "" : " detail-layout-single"}`}>
-          {item.imageUrl && (
-            <div className="detail-media">
+        <div className="detail-layout">
+          <div className="detail-media">
+            {hasImage ? (
               <img
                 src={item.imageUrl}
                 alt={item.title}
                 className="detail-image"
+                onError={() => setFailedImageUrl(item.imageUrl)}
               />
-            </div>
-          )}
+            ) : (
+              <div className="detail-no-image">
+                <span className="item-card-placeholder-icon">
+                  <CategoryIcon category={item.category} size={28} />
+                </span>
+                <span>No photo uploaded</span>
+              </div>
+            )}
+          </div>
 
           <div className="detail-content">
             <div className="badge-row">
@@ -222,7 +240,7 @@ function ItemDetails() {
                 </dd>
               </div>
               <div className="profile-row">
-                <dt>Posted On</dt>
+                <dt>Date Reported</dt>
                 <dd>{formatDisplayDate(item.createdAt)}</dd>
               </div>
             </dl>
@@ -249,8 +267,10 @@ function ItemDetails() {
 
             {isOwner && (
               <div className="detail-owner-box">
-                <p className="muted-text">Manage your report:</p>
-                <div className="action-row">
+                <p className="muted-text" style={{ marginBottom: "0.5rem" }}>
+                  Manage your report:
+                </p>
+                <div className="action-row" style={{ marginTop: 0 }}>
                   <Link
                     to={`/items/${item.id}/edit`}
                     className="btn btn-secondary"
@@ -316,9 +336,7 @@ function ItemDetails() {
                     <a href={`mailto:${entry.senderEmail}`}>
                       {entry.senderEmail}
                     </a>
-                    {entry.contactDetails
-                      ? ` | ${entry.contactDetails}`
-                      : ""}
+                    {entry.contactDetails ? ` | ${entry.contactDetails}` : ""}
                   </p>
                   <p className="response-message">{entry.message}</p>
                 </div>

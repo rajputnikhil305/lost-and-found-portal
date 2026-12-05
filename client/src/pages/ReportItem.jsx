@@ -3,12 +3,15 @@
 // ============================================================
 
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import ItemForm from "../components/ItemForm";
+import { useToast } from "../context/ToastContext";
 import { getApiErrorMessage, itemService } from "../services/api";
+import "./FormPages.css";
 
 function ReportItem() {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const paramType = searchParams.get("type");
@@ -17,7 +20,6 @@ function ReportItem() {
   const [selectedType, setSelectedType] = useState(initialType);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
 
   function handleTypeChange(nextType) {
     setSelectedType(nextType);
@@ -26,22 +28,20 @@ function ReportItem() {
 
   async function handleCreateReport(formData) {
     setServerError("");
-    setSuccessMessage("");
     setIsSubmitting(true);
 
     try {
       const data = await itemService.createItem(formData);
-      setSuccessMessage(data.message || "Item report created successfully.");
+      const msg = data.message || "Item report created successfully.";
+      showToast(msg, "success");
       navigate(`/items/${data.item.id}`, {
         replace: true,
-        state: {
-          flashMessage: data.message || "Item report created successfully.",
-        },
+        state: { flashMessage: msg },
       });
     } catch (error) {
-      setServerError(
-        getApiErrorMessage(error, "Could not create item report.")
-      );
+      const msg = getApiErrorMessage(error, "Could not create item report.");
+      setServerError(msg);
+      showToast(msg, "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -51,31 +51,36 @@ function ReportItem() {
 
   return (
     <div className="container page-section">
-      <div className="card form-card">
-        <h1>{isFound ? "Report a Found Item" : "Report a Lost Item"}</h1>
-        <p className="muted-text">
-          {isFound
-            ? "Describe the item you found and where it was located so its owner can contact you."
-            : "Provide accurate details and an optional photo so anyone who finds your item can reach out."}
-        </p>
+      <div className="report-page-shell">
+        <div className="breadcrumb-row">
+          <Link to="/browse" className="back-link">
+            &larr; Back to Browse Items
+          </Link>
+        </div>
 
-        {successMessage && (
-          <div className="success-message" role="status">
-            {successMessage}
-          </div>
-        )}
+        <div className="report-page-header">
+          <p className="page-eyebrow">New Community Report</p>
+          <h1>{isFound ? "Report a Found Item" : "Report a Lost Item"}</h1>
+          <p className="muted-text">
+            {isFound
+              ? "Share details of what you found so the owner can verify and reach out."
+              : "Share clear details and a photo if available so anyone who spots it can contact you."}
+          </p>
+        </div>
 
-        <ItemForm
-          key={initialType}
-          initialValues={{ type: initialType }}
-          submitLabel={isFound ? "Post Found Report" : "Post Lost Report"}
-          submittingLabel="Submitting report..."
-          isSubmitting={isSubmitting}
-          serverError={serverError}
-          onTypeChange={handleTypeChange}
-          onSubmit={handleCreateReport}
-          onCancel={() => navigate("/browse")}
-        />
+        <div className="card">
+          <ItemForm
+            key={initialType}
+            initialValues={{ type: initialType }}
+            submitLabel={isFound ? "Post Found Report" : "Post Lost Report"}
+            submittingLabel="Submitting report..."
+            isSubmitting={isSubmitting}
+            serverError={serverError}
+            onTypeChange={handleTypeChange}
+            onSubmit={handleCreateReport}
+            onCancel={() => navigate("/browse")}
+          />
+        </div>
       </div>
     </div>
   );

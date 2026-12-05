@@ -1,5 +1,5 @@
 // ============================================================
-// components/ItemCard.jsx -- Minimal Mobile-First Item Card
+// components/ItemCard.jsx -- Findly Editorial Marketplace Card
 // ============================================================
 
 import { useState } from "react";
@@ -9,44 +9,65 @@ import {
   formatDisplayDate,
 } from "../constants/itemOptions";
 import { useAuth } from "../context/AuthContext";
+import CategoryIcon from "./CategoryIcon";
 import ContactDialog from "./ContactDialog";
 import "./ItemCard.css";
 import StatusBadge from "./StatusBadge";
 
-function truncateText(text, maxLength = 100) {
+function truncateText(text, maxLength = 108) {
   if (!text || text.length <= maxLength) {
     return text;
   }
   return `${text.slice(0, maxLength).trim()}...`;
 }
 
-function ItemCard({ item, footerActions = null, showContactButton = true }) {
+function ItemCard({
+  item,
+  variant = "default",
+  footerActions = null,
+  showContactButton = true,
+}) {
   const { user, isAuthenticated } = useAuth();
   const [isContactOpen, setIsContactOpen] = useState(false);
+  const [failedImageUrl, setFailedImageUrl] = useState(null);
 
   const isLost = item.type === "lost";
   const isResolved = item.status === "resolved";
-  const hasImage = Boolean(item.imageUrl);
+  const hasImage = Boolean(item.imageUrl) && failedImageUrl !== item.imageUrl;
 
   const ownerId =
     item.createdBy && typeof item.createdBy === "object"
       ? item.createdBy.id
       : item.createdBy;
   const isOwner = Boolean(isAuthenticated && user && ownerId === user.id);
-
   const canContact = showContactButton && !isResolved && !isOwner;
 
   return (
     <>
-      <article className="card item-card">
-        {hasImage && (
+      <article className={`card item-card item-card-${variant}`}>
+        <Link
+          to={`/items/${item.id}`}
+          className="item-card-media-link"
+          aria-label={`View details for ${item.title}`}
+        >
           <div className="item-card-media">
-            <img
-              src={item.imageUrl}
-              alt={item.title}
-              className="item-card-img"
-              loading="lazy"
-            />
+            {hasImage ? (
+              <img
+                src={item.imageUrl}
+                alt={item.title}
+                className="item-card-img"
+                loading="lazy"
+                onError={() => setFailedImageUrl(item.imageUrl)}
+              />
+            ) : (
+              <div className="item-card-placeholder">
+                <span className="item-card-placeholder-icon">
+                  <CategoryIcon category={item.category} size={26} />
+                </span>
+                <span>No photo uploaded</span>
+              </div>
+            )}
+
             <div className="item-card-type-corner">
               <StatusBadge
                 label={isLost ? "Lost" : "Found"}
@@ -54,25 +75,18 @@ function ItemCard({ item, footerActions = null, showContactButton = true }) {
               />
             </div>
           </div>
-        )}
+        </Link>
 
         <div className="item-card-body">
           <div className="item-card-header">
-            <div className="badge-row">
-              {!hasImage && (
-                <StatusBadge
-                  label={isLost ? "Lost" : "Found"}
-                  variant={isLost ? "lost" : "found"}
-                />
-              )}
-              <StatusBadge
-                label={isResolved ? "Resolved" : "Open"}
-                variant={isResolved ? "resolved" : "open"}
-              />
-            </div>
             <span className="item-card-category">
-              {formatCategoryLabel(item.category)}
+              <CategoryIcon category={item.category} size={14} />
+              <span>{formatCategoryLabel(item.category)}</span>
             </span>
+            <StatusBadge
+              label={isResolved ? "Resolved" : "Open"}
+              variant={isResolved ? "resolved" : "open"}
+            />
           </div>
 
           <h3 className="item-card-title">
@@ -87,8 +101,10 @@ function ItemCard({ item, footerActions = null, showContactButton = true }) {
               <dd>{item.location}</dd>
             </div>
             <div>
-              <dt>{isLost ? "Lost" : "Found"}</dt>
-              <dd>{formatDisplayDate(item.dateLostOrFound)}</dd>
+              <dt>Reported</dt>
+              <dd>
+                {formatDisplayDate(item.createdAt || item.dateLostOrFound)}
+              </dd>
             </div>
           </dl>
 
@@ -97,7 +113,7 @@ function ItemCard({ item, footerActions = null, showContactButton = true }) {
               to={`/items/${item.id}`}
               className="btn btn-secondary btn-sm"
             >
-              Details
+              View Details
             </Link>
 
             {canContact && (

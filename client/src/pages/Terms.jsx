@@ -5,10 +5,11 @@
 function Terms() {
   return (
     <div className="container page-section">
-      <article className="card form-card">
+      <article className="card form-card editorial-legal-card">
+        <p className="page-eyebrow">Community Guidelines</p>
         <h1>Terms &amp; Conditions</h1>
         <p className="muted-text">
-          Guidelines for using the campus Lost and Found Portal responsibly.
+          Guidelines for using Findly responsibly across your campus community.
         </p>
 
         <h2>Accurate Reporting</h2>

@@ -1,57 +1,67 @@
 /* ============================================================
-   styles/tokens.css -- Minimal Mobile-First Design Tokens
+   styles/tokens.css -- Findly Visual Design System
    ============================================================ */
 
 :root {
-  /* Surface & Border Colors */
-  --color-bg-page: #f8fafc;
-  --color-bg-surface: #ffffff;
-  --color-bg-subtle: #f1f5f9;
-  --color-border: #e2e8f0;
-  --color-border-strong: #cbd5e1;
+  /* Core Palette */
+  --color-bg-page: #F7F5EF;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-subtle: #EFECE3;
+  --color-sage: #DDE8DD;
+  --color-sage-soft: #ECF2EC;
+  --color-coral: #E7A078;
+  --color-coral-soft: #FDF1EA;
+  --color-coral-text: #8F421E;
 
-  /* Text Colors */
-  --color-text-primary: #0f172a;
-  --color-text-secondary: #475569;
-  --color-text-muted: #64748b;
+  /* Ink & Borders */
+  --color-text-primary: #252B27;
+  --color-text-secondary: #4D5550;
+  --color-text-muted: #6E7771;
+  --color-border: #E5E0D5;
+  --color-border-strong: #CEC7B8;
 
-  /* Brand & Interactive Colors */
-  --color-brand: #1d4ed8;
-  --color-brand-hover: #1e40af;
-  --color-brand-soft: #eff6ff;
-  --color-brand-border: #bfdbfe;
+  /* Brand Primary (Forest Green) */
+  --color-brand: #245B45;
+  --color-brand-hover: #1C4836;
+  --color-brand-soft: #E9F0EC;
+  --color-brand-border: #BDD2C5;
 
   /* Semantic Status Colors */
-  --color-lost-bg: #fef2f2;
-  --color-lost-text: #991b1b;
-  --color-lost-border: #fecaca;
+  --color-lost-bg: #FDF1EA;
+  --color-lost-text: #9A4219;
+  --color-lost-border: #F2C9B2;
 
-  --color-found-bg: #f0fdfa;
-  --color-found-text: #0f766e;
-  --color-found-border: #99f6e4;
+  --color-found-bg: #DDE8DD;
+  --color-found-text: #1F4E3B;
+  --color-found-border: #BACFBC;
 
-  --color-open-bg: #f8fafc;
-  --color-open-text: #334155;
-  --color-open-border: #cbd5e1;
+  --color-open-bg: #F7F5EF;
+  --color-open-text: #3F4742;
+  --color-open-border: #D8D2C5;
 
-  --color-resolved-bg: #f0fdf4;
-  --color-resolved-text: #166534;
-  --color-resolved-border: #bbf7d0;
+  --color-resolved-bg: #E5EFE7;
+  --color-resolved-text: #1E5438;
+  --color-resolved-border: #BDD5C3;
 
-  --color-danger: #b91c1c;
-  --color-danger-hover: #991b1b;
+  --color-danger: #A63A2E;
+  --color-danger-hover: #872D23;
+  --color-danger-bg: #FCEEEB;
+  --color-danger-border: #EDC4BC;
 
   /* Typography */
-  --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "DM Serif Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
   --font-mono: Consolas, "Courier New", monospace;
 
-  /* Spacing & Radii */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-dialog: 0 12px 28px rgba(15, 23, 42, 0.18);
-  --bottom-nav-height: 58px;
+  /* Spacing, Radii & Elevation */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 2px 8px rgba(37, 43, 39, 0.04);
+  --shadow-card: 0 6px 20px rgba(37, 43, 39, 0.05);
+  --shadow-dialog: 0 20px 44px rgba(37, 43, 39, 0.16);
+  --bottom-nav-height: 60px;
 }
 
 *,
@@ -66,17 +76,27 @@ body {
   font-family: var(--font-sans);
   background-color: var(--color-bg-page);
   color: var(--color-text-primary);
-  line-height: 1.55;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+.font-editorial {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 a {
   color: var(--color-brand);
   text-decoration: none;
+  transition: color 0.18s ease;
 }
 
 a:hover {
+  color: var(--color-brand-hover);
   text-decoration: underline;
 }
 

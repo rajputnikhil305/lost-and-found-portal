@@ -29,7 +29,7 @@
 .search-bar input:focus {
   outline: none;
   border-color: var(--color-brand);
-  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+  box-shadow: 0 0 0 3px var(--color-brand-soft);
 }
 
 .filter-quick-row {

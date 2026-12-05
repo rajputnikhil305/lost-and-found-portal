@@ -5,10 +5,12 @@
 function PrivacyPolicy() {
   return (
     <div className="container page-section">
-      <article className="card form-card">
+      <article className="card form-card editorial-legal-card">
+        <p className="page-eyebrow">Community Trust</p>
         <h1>Privacy Policy</h1>
         <p className="muted-text">
-          Information collected by Lost and Found Portal and how it is used.
+          Information collected by Findly and how it helps campus members
+          reconnect with lost belongings.
         </p>
 
         <h2>Account Information</h2>

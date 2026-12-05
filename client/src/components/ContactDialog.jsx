@@ -5,12 +5,14 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 import { getApiErrorMessage, itemService } from "../services/api";
 import "./ContactDialog.css";
 import ErrorMessage from "./ErrorMessage";
 
 function ContactDialog({ isOpen, item, onClose }) {
   const { user, isAuthenticated } = useAuth();
+  const { showToast } = useToast();
   const location = useLocation();
 
   const [contactDetails, setContactDetails] = useState("");
@@ -37,7 +39,7 @@ function ContactDialog({ isOpen, item, onClose }) {
     `${isLost ? "Found your item" : "Regarding found item"}: ${item.title}`
   );
   const mailBody = encodeURIComponent(
-    `Hi ${reporterName},\n\nI saw your ${item.type} report for "${item.title}" (${item.location}) on the Lost and Found Portal.\n\n`
+    `Hi ${reporterName},\n\nI saw your ${item.type} report for "${item.title}" (${item.location}) on Findly.\n\n`
   );
 
   async function handleCopyEmail() {
@@ -45,6 +47,7 @@ function ContactDialog({ isOpen, item, onClose }) {
     try {
       await navigator.clipboard.writeText(reporterEmail);
       setCopiedEmail(true);
+      showToast("Reporter email copied to clipboard.", "info");
       setTimeout(() => setCopiedEmail(false), 2000);
     } catch {
       setCopiedEmail(false);
@@ -77,10 +80,11 @@ function ContactDialog({ isOpen, item, onClose }) {
         contactDetails: contactDetails.trim(),
         message: trimmedMsg,
       });
-      setSuccessMessage(
+      const msg =
         data.message ||
-          "Your message and contact details were sent to the reporter."
-      );
+        "Your message and contact details were sent to the reporter.";
+      setSuccessMessage(msg);
+      showToast(msg, "success");
       setMessage("");
       setContactDetails("");
     } catch (error) {
@@ -248,4 +252,3 @@ function ContactDialog({ isOpen, item, onClose }) {
 }
 
 export default ContactDialog;
-

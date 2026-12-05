@@ -1,12 +1,12 @@
 /* ============================================================
-   components/Navbar.css -- Minimal Top Bar & Mobile Bottom Nav
+   components/Navbar.css -- Findly Header & Mobile Navigation
    ============================================================ */
 
 .navbar {
   position: sticky;
   top: 0;
-  z-index: 30;
-  background-color: var(--color-bg-surface);
+  z-index: 40;
+  background-color: rgba(247, 245, 239, 0.96);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -14,51 +14,56 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 54px;
-  gap: 0.75rem;
+  min-height: 68px;
+  gap: 1rem;
 }
 
 .navbar-brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 1.02rem;
-  font-weight: 700;
-  color: var(--color-text-primary);
-  white-space: nowrap;
+  text-decoration: none;
 }
 
 .navbar-brand:hover {
   text-decoration: none;
-  color: var(--color-brand);
 }
 
-.navbar-brand-mark {
+.brand-lockup {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: var(--radius-sm);
-  background-color: var(--color-brand);
-  color: #ffffff;
-  font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
+  gap: 0.55rem;
+}
+
+.brand-wordmark {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  color: var(--color-text-primary);
+  letter-spacing: -0.015em;
+  line-height: 1;
+}
+
+.brand-lockup-lg .brand-wordmark {
+  font-size: 1.75rem;
 }
 
 .navbar-desktop-links {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.25rem;
+}
+
+.navbar-desktop-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
 }
 
 .nav-link {
-  padding: 0.42rem 0.72rem;
+  padding: 0.45rem 0.78rem;
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -69,15 +74,32 @@
 }
 
 .nav-link.active {
-  background-color: var(--color-brand-soft);
+  background-color: var(--color-sage);
   color: var(--color-brand);
+  font-weight: 600;
 }
 
-.nav-cta {
-  margin-left: 0.25rem;
+.nav-profile-link {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.navbar-mobile-auth {
+.navbar-menu-btn {
+  display: none;
+  min-height: 38px;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mobile-nav-drawer {
   display: none;
 }
 
@@ -85,20 +107,65 @@
   display: none;
 }
 
-@media (max-width: 768px) {
-  .navbar-desktop-links {
+@media (max-width: 960px) {
+  .navbar-desktop-links,
+  .navbar-desktop-actions {
     display: none;
   }
 
-  .navbar-mobile-auth {
-    display: flex;
+  .navbar-menu-btn {
+    display: inline-flex;
     align-items: center;
   }
 
-  .navbar-mobile-auth .btn {
-    min-height: 34px;
-    padding: 0.35rem 0.75rem;
-    font-size: 0.84rem;
+  .mobile-nav-drawer {
+    display: block;
+    background-color: var(--color-bg-surface);
+    border-top: 1px solid var(--color-border);
+    padding: 1rem 0 1.25rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .mobile-drawer-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .mobile-drawer-link {
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--radius-sm);
+    color: var(--color-text-primary);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .mobile-drawer-link.active,
+  .mobile-drawer-link:hover {
+    background-color: var(--color-sage-soft);
+    color: var(--color-brand);
+    text-decoration: none;
+  }
+
+  .mobile-drawer-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin-top: 0.75rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .mobile-drawer-auth-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .navbar-inner {
+    min-height: 58px;
   }
 
   .mobile-bottom-nav {
@@ -108,7 +175,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 40;
+    z-index: 45;
     background-color: var(--color-bg-surface);
     border-top: 1px solid var(--color-border);
     padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -120,7 +187,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 3px;
     color: var(--color-text-muted);
     font-size: 0.72rem;
     font-weight: 600;

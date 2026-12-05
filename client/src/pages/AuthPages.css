@@ -1,0 +1,102 @@
+/* ============================================================
+   pages/AuthPages.css -- Split-Screen Editorial Login & Register
+   ============================================================ */
+
+.auth-split-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  max-width: 980px;
+  margin: 0.75rem auto;
+}
+
+.auth-visual-panel {
+  background-color: var(--color-sage-soft);
+  border-right: 1px solid var(--color-border);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.auth-visual-photo {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  aspect-ratio: 4 / 3;
+}
+
+.auth-visual-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.auth-visual-copy h2 {
+  font-size: 1.85rem;
+  line-height: 1.15;
+  color: var(--color-text-primary);
+  margin-bottom: 0.6rem;
+}
+
+.auth-visual-copy p {
+  font-size: 0.94rem;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.auth-visual-note {
+  padding: 0.9rem 1rem;
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+.auth-form-panel {
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.auth-form-panel h1 {
+  font-size: 2rem;
+  line-height: 1.15;
+  margin-bottom: 0.4rem;
+}
+
+.auth-footer {
+  margin-top: 1.35rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.92rem;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 860px) {
+  .auth-split-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-visual-panel {
+    border-right: none;
+    border-top: 1px solid var(--color-border);
+    padding: 1.5rem;
+  }
+
+  .auth-visual-photo {
+    aspect-ratio: 16 / 9;
+  }
+
+  .auth-form-panel {
+    order: -1;
+    padding: 1.75rem 1.35rem;
+  }
+}
