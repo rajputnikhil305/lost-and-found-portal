@@ -1,10 +1,160 @@
 /* ============================================================
-   pages/BrowseItems.css -- Desktop Filter Sidebar & Mobile Drawer
+   pages/BrowseItems.css -- Findly Marketplace Search & Sidebar
    ============================================================ */
 
+.browse-search-header {
+  padding: 1.75rem 1.85rem 1.35rem;
+  margin-bottom: 1.75rem;
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.browse-header-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.browse-header-top h1 {
+  font-size: 2.25rem;
+  line-height: 1.12;
+  margin-bottom: 0.35rem;
+}
+
+.browse-header-top .muted-text {
+  margin-bottom: 0;
+  max-width: 580px;
+}
+
+.browse-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.browse-hero-search {
+  display: flex;
+  align-items: stretch;
+  gap: 0.65rem;
+  margin-bottom: 1.15rem;
+}
+
+.browse-search-field {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.browse-search-icon {
+  position: absolute;
+  left: 0.9rem;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.browse-search-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.65rem 2.4rem 0.65rem 2.6rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-page);
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--color-text-primary);
+  transition: border-color 0.18s ease, background-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.browse-search-field input:focus {
+  outline: none;
+  background-color: var(--color-bg-surface);
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px var(--color-brand-soft);
+}
+
+.browse-search-clear,
+.browse-location-clear {
+  position: absolute;
+  right: 0.5rem;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.browse-search-clear:hover,
+.browse-location-clear:hover {
+  background-color: var(--color-border-strong);
+  color: var(--color-text-primary);
+}
+
+/* Horizontal Category Navigation Strip */
+.browse-category-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.browse-category-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.category-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-height: 36px;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-bg-page);
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.category-nav-pill:hover {
+  background-color: var(--color-sage-soft);
+  border-color: var(--color-brand-border);
+  color: var(--color-text-primary);
+}
+
+.category-nav-pill.is-active {
+  background-color: var(--color-brand);
+  border-color: var(--color-brand);
+  color: #FFFFFF;
+}
+
+/* Main Layout */
 .browse-layout {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: 268px minmax(0, 1fr);
   gap: 1.75rem;
   align-items: start;
 }
@@ -29,7 +179,7 @@
 
 .filter-sidebar-header h2 {
   font-family: var(--font-serif);
-  font-size: 1.35rem;
+  font-size: 1.32rem;
   margin: 0;
 }
 
@@ -78,44 +228,70 @@
   border-color: var(--color-brand);
 }
 
-/* Search toolbar above results */
-.browse-toolbar {
+.browse-location-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.browse-location-wrap input {
+  padding-right: 2.25rem;
+}
+
+/* Results Toolbar & Sorting Controls */
+.browse-results-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.browse-results-bar .results-summary {
+  margin-bottom: 0;
+}
+
+.browse-results-controls {
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  margin-bottom: 1rem;
 }
 
-.browse-search-form {
-  flex: 1;
-  display: flex;
-  gap: 0.55rem;
+.browse-inline-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
 }
 
-.browse-search-form input {
-  flex: 1;
-  min-width: 0;
-  min-height: 46px;
-  padding: 0.6rem 0.85rem;
+.browse-inline-sort label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.browse-inline-sort select {
+  min-height: 38px;
+  padding: 0.35rem 0.7rem;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background-color: var(--color-bg-surface);
   font-family: inherit;
-  font-size: 1rem;
+  font-size: 0.86rem;
   color: var(--color-text-primary);
 }
 
-.browse-search-form input:focus {
+.browse-inline-sort select:focus {
   outline: none;
   border-color: var(--color-brand);
-  box-shadow: 0 0 0 3px rgba(36, 91, 69, 0.14);
 }
 
 .browse-mobile-filter-btn {
   display: none;
 }
 
-/* Active filter chips */
+/* Active Filter Chips */
 .active-chips-row {
   display: flex;
   flex-wrap: wrap;
@@ -128,12 +304,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.3rem 0.65rem;
-  border-radius: var(--radius-sm);
+  padding: 0.32rem 0.7rem;
+  border-radius: var(--radius-pill);
   background-color: var(--color-sage-soft);
   border: 1px solid var(--color-brand-border);
   color: var(--color-brand);
-  font-size: 0.82rem;
+  font-size: 0.81rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -146,11 +322,35 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.browse-empty-state {
+  padding: 3rem 1.75rem;
+}
+
+.empty-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
 .filter-drawer-backdrop {
   display: none;
 }
 
 @media (max-width: 960px) {
+  .browse-search-header {
+    padding: 1.35rem 1.25rem 1.1rem;
+  }
+
+  .browse-header-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .browse-header-top h1 {
+    font-size: 1.9rem;
+  }
+
   .browse-layout {
     grid-template-columns: 1fr;
   }
@@ -200,9 +400,17 @@
 }
 
 @media (max-width: 640px) {
-  .browse-toolbar {
+  .browse-hero-search {
+    flex-direction: column;
+  }
+
+  .browse-results-bar {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .browse-results-controls {
+    justify-content: space-between;
   }
 
   .browse-results .items-grid {

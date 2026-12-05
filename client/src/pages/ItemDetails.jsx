@@ -1,5 +1,5 @@
 // ============================================================
-// pages/ItemDetails.jsx -- Findly Single Item Detail View
+// pages/ItemDetails.jsx -- Findly Marketplace Product Detail Page
 // ============================================================
 
 import { useCallback, useEffect, useState } from "react";
@@ -51,7 +51,7 @@ function ItemDetails() {
       setItem(data.item);
     } catch (error) {
       setErrorMessage(
-        getApiErrorMessage(error, "Could not load this item report.")
+        getApiErrorMessage(error, "Could not load item report details.")
       );
     } finally {
       setIsLoading(false);
@@ -63,7 +63,7 @@ function ItemDetails() {
   }, [loadItem]);
 
   const ownerId =
-    item && item.createdBy && typeof item.createdBy === "object"
+    item?.createdBy && typeof item.createdBy === "object"
       ? item.createdBy.id
       : item?.createdBy;
   const isOwner = Boolean(isAuthenticated && user && ownerId === user.id);
@@ -87,7 +87,7 @@ function ItemDetails() {
       } catch (error) {
         if (isMounted) {
           setContactsError(
-            getApiErrorMessage(error, "Could not load incoming messages.")
+            getApiErrorMessage(error, "Could not load contact messages.")
           );
         }
       } finally {
@@ -172,76 +172,101 @@ function ItemDetails() {
   }
 
   const isLost = item.type === "lost";
-  const canContact = !isOwner && item.status === "open";
+  const isResolved = item.status === "resolved";
+  const canContact = !isOwner && !isResolved;
   const hasImage = Boolean(item.imageUrl) && failedImageUrl !== item.imageUrl;
+  const reporterName =
+    item.createdBy && typeof item.createdBy === "object"
+      ? item.createdBy.name
+      : "Campus Member";
 
   return (
     <div className="container page-section">
-      <div className="breadcrumb-row">
+      <div className="detail-top-bar">
         <Link to="/browse" className="back-link">
           &larr; Back to Browse Items
         </Link>
+        <span className="detail-top-meta">
+          Reported {formatDisplayDate(item.createdAt)}
+        </span>
       </div>
 
       <article className="card detail-card">
         <div className="detail-layout">
-          <div className="detail-media">
-            {hasImage ? (
-              <img
-                src={item.imageUrl}
-                alt={item.title}
-                className="detail-image"
-                onError={() => setFailedImageUrl(item.imageUrl)}
-              />
-            ) : (
-              <div className="detail-no-image">
-                <span className="item-card-placeholder-icon">
-                  <CategoryIcon category={item.category} size={28} />
-                </span>
-                <span>No photo uploaded</span>
+          {/* Left Column: Large Product Photograph */}
+          <div className="detail-media-column">
+            <div className="detail-media">
+              {hasImage ? (
+                <img
+                  src={item.imageUrl}
+                  alt={item.title}
+                  className="detail-image"
+                  onError={() => setFailedImageUrl(item.imageUrl)}
+                />
+              ) : (
+                <div className="detail-no-image">
+                  <span className="item-card-placeholder-icon">
+                    <CategoryIcon category={item.category} size={30} />
+                  </span>
+                  <span>No photo uploaded for this listing</span>
+                </div>
+              )}
+              <div className="detail-media-badge">
+                <StatusBadge
+                  label={isLost ? "Lost Item" : "Found Item"}
+                  variant={isLost ? "lost" : "found"}
+                />
               </div>
+            </div>
+
+            {hasImage && (
+              <p className="detail-media-caption">
+                Uploaded photograph helps verify item characteristics before
+                handoff.
+              </p>
             )}
           </div>
 
+          {/* Right Column: Title, Specs & Ownership Interaction */}
           <div className="detail-content">
-            <div className="badge-row">
+            <div className="detail-badge-header">
+              <span className="detail-category-chip">
+                <CategoryIcon category={item.category} size={14} />
+                <span>{formatCategoryLabel(item.category)}</span>
+              </span>
               <StatusBadge
-                label={isLost ? "Lost" : "Found"}
-                variant={isLost ? "lost" : "found"}
-              />
-              <StatusBadge
-                label={item.status === "resolved" ? "Resolved" : "Open"}
-                variant={item.status === "resolved" ? "resolved" : "open"}
+                label={isResolved ? "Resolved" : "Open Report"}
+                variant={isResolved ? "resolved" : "open"}
               />
             </div>
 
             <h1>{item.title}</h1>
             <p className="detail-description">{item.description}</p>
 
-            <dl className="profile-details">
-              <div className="profile-row">
-                <dt>Category</dt>
-                <dd>{formatCategoryLabel(item.category)}</dd>
-              </div>
-              <div className="profile-row">
-                <dt>Location</dt>
+            <dl className="detail-specs-grid">
+              <div className="detail-spec-item">
+                <dt>Campus Location</dt>
                 <dd>{item.location}</dd>
               </div>
-              <div className="profile-row">
+              <div className="detail-spec-item">
                 <dt>{isLost ? "Date Lost" : "Date Found"}</dt>
                 <dd>{formatDisplayDate(item.dateLostOrFound)}</dd>
               </div>
-              <div className="profile-row">
-                <dt>Reported By</dt>
-                <dd>
-                  {item.createdBy && typeof item.createdBy === "object"
-                    ? `${item.createdBy.name} (${item.createdBy.email})`
-                    : "Campus Member"}
-                </dd>
+              <div className="detail-spec-item">
+                <dt>Category</dt>
+                <dd>{formatCategoryLabel(item.category)}</dd>
               </div>
-              <div className="profile-row">
+              <div className="detail-spec-item">
+                <dt>Posted By</dt>
+                <dd>{reporterName}</dd>
+              </div>
+              <div className="detail-spec-item">
                 <dt>Date Reported</dt>
                 <dd>{formatDisplayDate(item.createdAt)}</dd>
+              </div>
+              <div className="detail-spec-item">
+                <dt>Report Status</dt>
+                <dd>{isResolved ? "Resolved (Returned)" : "Active / Open"}</dd>
               </div>
             </dl>
 
@@ -254,10 +279,22 @@ function ItemDetails() {
             )}
 
             {canContact && (
-              <div className="action-row">
+              <div className="detail-action-callout">
+                <div>
+                  <h3>
+                    {isLost
+                      ? "Spotted this item on campus?"
+                      : "Does this belong to you?"}
+                  </h3>
+                  <p className="muted-text" style={{ marginBottom: 0 }}>
+                    {isLost
+                      ? `Send a verified message to ${reporterName} to arrange a safe campus handoff.`
+                      : `Message ${reporterName} with identifying details to confirm ownership.`}
+                  </p>
+                </div>
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn btn-primary btn-lg"
                   onClick={() => setIsContactOpen(true)}
                 >
                   {isLost ? "I Found This" : "This Is Mine"}
@@ -265,11 +302,15 @@ function ItemDetails() {
               </div>
             )}
 
+            {!isOwner && isResolved && (
+              <div className="detail-resolved-note" role="status">
+                This report has been marked as resolved by its owner.
+              </div>
+            )}
+
             {isOwner && (
               <div className="detail-owner-box">
-                <p className="muted-text" style={{ marginBottom: "0.5rem" }}>
-                  Manage your report:
-                </p>
+                <p className="detail-owner-heading">Owner Controls</p>
                 <div className="action-row" style={{ marginTop: 0 }}>
                   <Link
                     to={`/items/${item.id}/edit`}
@@ -310,7 +351,7 @@ function ItemDetails() {
         <section className="card detail-responses-card">
           <h2>Responses from Campus Members</h2>
           <p className="muted-text">
-            Messages sent by people who clicked{" "}
+            Verified contact messages sent by community members who clicked{" "}
             {isLost ? '"I Found This"' : '"This Is Mine"'} appear here.
           </p>
 

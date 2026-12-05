@@ -1,5 +1,5 @@
 // ============================================================
-// pages/BrowseItems.jsx -- Findly Search & Filter Marketplace
+// pages/BrowseItems.jsx -- Findly Marketplace Discovery Experience
 // ============================================================
 
 import { useCallback, useEffect, useState } from "react";
@@ -116,6 +116,11 @@ function BrowseItems() {
     updateUrlParams({ search: searchDraft.trim() });
   }
 
+  function handleClearSearch() {
+    setSearchDraft("");
+    updateUrlParams({ search: "" });
+  }
+
   function handleResetAll() {
     setSearchDraft("");
     setLocationDraft("");
@@ -130,34 +135,125 @@ function BrowseItems() {
     (urlSort !== "newest" ? 1 : 0);
 
   const hasAnyFilter = Boolean(urlSearch || activeFilterCount > 0);
+  const startRange =
+    pagination.totalItems === 0
+      ? 0
+      : (pagination.currentPage - 1) * pagination.limit + 1;
+  const endRange = Math.min(
+    pagination.totalItems,
+    startRange + Math.max(items.length - 1, 0)
+  );
 
   return (
     <div className="container page-section">
-      <div className="page-header">
-        <div>
-          <p className="page-eyebrow">Campus Marketplace</p>
-          <h1>
-            {urlType === "lost"
-              ? "Lost Items"
-              : urlType === "found"
-                ? "Found Items"
-                : "Browse All Reports"}
-          </h1>
-          <p className="muted-text">
-            Search open reports across campus or narrow listings by type,
-            category, and location.
-          </p>
+      {/* Sophisticated Marketplace Search Header + Category Navigation */}
+      <section className="card browse-search-header" aria-label="Marketplace search and categories">
+        <div className="browse-header-top">
+          <div>
+            <p className="page-eyebrow">Findly Marketplace</p>
+            <h1>
+              {urlType === "lost"
+                ? "Lost Items Across Campus"
+                : urlType === "found"
+                  ? "Found Items Ready to Claim"
+                  : "Browse All Reports"}
+            </h1>
+            <p className="muted-text">
+              Explore active community reports by keyword, category, type, or
+              campus location.
+            </p>
+          </div>
+
+          <div className="browse-header-actions">
+            <Link to="/report?type=lost" className="btn btn-secondary btn-sm">
+              Report Lost
+            </Link>
+            <Link to="/report?type=found" className="btn btn-primary btn-sm">
+              Report Found
+            </Link>
+          </div>
         </div>
 
-        <div className="action-row" style={{ marginTop: 0 }}>
-          <Link to="/report?type=lost" className="btn btn-secondary btn-sm">
-            Report Lost
-          </Link>
-          <Link to="/report?type=found" className="btn btn-primary btn-sm">
-            Report Found
-          </Link>
-        </div>
-      </div>
+        <form
+          className="browse-hero-search"
+          onSubmit={handleSearchSubmit}
+          role="search"
+        >
+          <div className="browse-search-field">
+            <svg
+              className="browse-search-icon"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <line x1="20" y1="20" x2="16.2" y2="16.2" />
+            </svg>
+            <label htmlFor="browse-search-input" className="sr-only">
+              Search item title or description
+            </label>
+            <input
+              id="browse-search-input"
+              type="search"
+              value={searchDraft}
+              onChange={(e) => setSearchDraft(e.target.value)}
+              placeholder="Search by item name, brand, color, or description..."
+              maxLength={100}
+            />
+            {searchDraft && (
+              <button
+                type="button"
+                className="browse-search-clear"
+                onClick={handleClearSearch}
+                aria-label="Clear search query"
+              >
+                &times;
+              </button>
+            )}
+          </div>
+          <button type="submit" className="btn btn-primary">
+            Search Reports
+          </button>
+        </form>
+
+        {/* Horizontal Category Navigation */}
+        <nav
+          className="browse-category-nav"
+          aria-label="Filter reports by category"
+        >
+          <button
+            type="button"
+            className={`category-nav-pill${urlCategory === "" ? " is-active" : ""}`}
+            aria-pressed={urlCategory === ""}
+            onClick={() => updateUrlParams({ category: "" })}
+          >
+            <span>All Categories</span>
+          </button>
+          {ITEM_CATEGORIES.map((cat) => {
+            const active = urlCategory === cat.value;
+            return (
+              <button
+                key={cat.value}
+                type="button"
+                className={`category-nav-pill${active ? " is-active" : ""}`}
+                aria-pressed={active}
+                onClick={() =>
+                  updateUrlParams({ category: active ? "" : cat.value })
+                }
+              >
+                <CategoryIcon category={cat.value} size={15} />
+                <span>{cat.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      </section>
 
       <div
         className={`filter-drawer-backdrop${isDrawerOpen ? " is-open" : ""}`}
@@ -166,14 +262,14 @@ function BrowseItems() {
       />
 
       <div className="browse-layout">
-        {/* Desktop Sidebar / Mobile Drawer */}
+        {/* Desktop Sticky Filter Sidebar / Mobile Filter Drawer */}
         <aside
           className={`browse-sidebar${isDrawerOpen ? " is-open" : ""}`}
-          aria-label="Filter reports"
+          aria-label="Refine search filters"
         >
           <div className="card filter-sidebar-card">
             <div className="filter-sidebar-header">
-              <h2>Filters</h2>
+              <h2>Refine Results</h2>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm filter-drawer-close"
@@ -232,20 +328,38 @@ function BrowseItems() {
 
             <div className="form-group">
               <label htmlFor="browse-location">Location</label>
-              <input
-                id="browse-location"
-                type="text"
-                value={locationDraft}
-                onChange={(e) => setLocationDraft(e.target.value)}
-                placeholder="e.g. Library, Hostel B"
-                maxLength={120}
-              />
+              <div className="browse-location-wrap">
+                <input
+                  id="browse-location"
+                  type="text"
+                  value={locationDraft}
+                  onChange={(e) => setLocationDraft(e.target.value)}
+                  placeholder="e.g. Library, Canteen, Hostel B"
+                  maxLength={120}
+                />
+                {locationDraft && (
+                  <button
+                    type="button"
+                    className="browse-location-clear"
+                    onClick={() => {
+                      setLocationDraft("");
+                      updateUrlParams({ location: "" });
+                    }}
+                    aria-label="Clear location filter"
+                  >
+                    &times;
+                  </button>
+                )}
+              </div>
+              <span className="field-hint">
+                Updates automatically as you type.
+              </span>
             </div>
 
             <div className="form-group">
-              <label htmlFor="browse-sort">Sort Order</label>
+              <label htmlFor="browse-sort-sidebar">Sort Order</label>
               <select
-                id="browse-sort"
+                id="browse-sort-sidebar"
                 value={urlSort}
                 onChange={(e) => updateUrlParams({ sort: e.target.value })}
               >
@@ -269,37 +383,48 @@ function BrowseItems() {
           </div>
         </aside>
 
-        {/* Main Search + Results Column */}
-        <section className="browse-results">
-          <div className="browse-toolbar">
-            <form
-              className="browse-search-form"
-              onSubmit={handleSearchSubmit}
-              role="search"
-            >
-              <label htmlFor="browse-search-input" className="sr-only">
-                Search item title or description
-              </label>
-              <input
-                id="browse-search-input"
-                type="search"
-                value={searchDraft}
-                onChange={(e) => setSearchDraft(e.target.value)}
-                placeholder="Search by item name or description..."
-                maxLength={100}
-              />
-              <button type="submit" className="btn btn-primary">
-                Search
-              </button>
-            </form>
+        {/* Main Results Column */}
+        <section className="browse-results" aria-label="Search results">
+          <div className="browse-results-bar">
+            <div className="results-summary">
+              {isLoading ? (
+                <span>Updating campus listings...</span>
+              ) : pagination.totalItems === 0 ? (
+                <span>0 matching reports</span>
+              ) : (
+                <span>
+                  Showing <strong>{startRange}</strong>&ndash;
+                  <strong>{endRange}</strong> of{" "}
+                  <strong>{pagination.totalItems}</strong> open{" "}
+                  {pagination.totalItems === 1 ? "report" : "reports"}
+                </span>
+              )}
+            </div>
 
-            <button
-              type="button"
-              className="btn btn-secondary browse-mobile-filter-btn"
-              onClick={() => setIsDrawerOpen(true)}
-            >
-              Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
-            </button>
+            <div className="browse-results-controls">
+              <div className="browse-inline-sort">
+                <label htmlFor="browse-sort-inline">Sort</label>
+                <select
+                  id="browse-sort-inline"
+                  value={urlSort}
+                  onChange={(e) => updateUrlParams({ sort: e.target.value })}
+                >
+                  {SORT_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm browse-mobile-filter-btn"
+                onClick={() => setIsDrawerOpen(true)}
+              >
+                Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+              </button>
+            </div>
           </div>
 
           {hasAnyFilter && (
@@ -308,10 +433,7 @@ function BrowseItems() {
                 <button
                   type="button"
                   className="filter-chip"
-                  onClick={() => {
-                    setSearchDraft("");
-                    updateUrlParams({ search: "" });
-                  }}
+                  onClick={handleClearSearch}
                 >
                   Search: &ldquo;{urlSearch}&rdquo; &times;
                 </button>
@@ -322,7 +444,7 @@ function BrowseItems() {
                   className="filter-chip"
                   onClick={() => updateUrlParams({ type: "" })}
                 >
-                  Type: {urlType} &times;
+                  Type: {urlType === "lost" ? "Lost" : "Found"} &times;
                 </button>
               )}
               {urlCategory && (
@@ -346,6 +468,18 @@ function BrowseItems() {
                   Location: {urlLocation} &times;
                 </button>
               )}
+              {urlSort !== "newest" && (
+                <button
+                  type="button"
+                  className="filter-chip"
+                  onClick={() => updateUrlParams({ sort: "newest" })}
+                >
+                  Sort:{" "}
+                  {SORT_OPTIONS.find((s) => s.value === urlSort)?.label ||
+                    urlSort}{" "}
+                  &times;
+                </button>
+              )}
             </div>
           )}
 
@@ -354,38 +488,36 @@ function BrowseItems() {
           {isLoading ? (
             <ItemGridSkeleton count={6} />
           ) : items.length === 0 ? (
-            <div className="card empty-state">
+            <div className="card empty-state browse-empty-state">
               <span className="empty-state-icon">
-                <CategoryIcon category={urlCategory || "other"} size={24} />
+                <CategoryIcon category={urlCategory || "other"} size={26} />
               </span>
               <h2>No matching reports found</h2>
               <p className="muted-text">
                 {hasAnyFilter
-                  ? "No open listings match your current search or filter choices."
-                  : "There are no open lost or found reports right now."}
+                  ? "No active listings match your current search or filter choices. Try broadening your filters or checking another category."
+                  : "There are no open lost or found reports on campus right now."}
               </p>
-              {hasAnyFilter ? (
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={handleResetAll}
-                >
-                  Clear All Filters
-                </button>
-              ) : (
-                <Link to="/report" className="btn btn-primary">
-                  Post a Report
+              <div className="empty-state-actions">
+                {hasAnyFilter && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={handleResetAll}
+                  >
+                    Clear All Filters
+                  </button>
+                )}
+                <Link to="/report?type=lost" className="btn btn-primary">
+                  Report Lost Item
                 </Link>
-              )}
+                <Link to="/report?type=found" className="btn btn-coral">
+                  Report Found Item
+                </Link>
+              </div>
             </div>
           ) : (
             <>
-              <div className="results-summary">
-                Showing page {pagination.currentPage} of{" "}
-                {Math.max(pagination.totalPages, 1)} ({pagination.totalItems}{" "}
-                open {pagination.totalItems === 1 ? "report" : "reports"})
-              </div>
-
               <div className="items-grid">
                 {items.map((item) => (
                   <ItemCard key={item.id} item={item} />
@@ -393,31 +525,31 @@ function BrowseItems() {
               </div>
 
               {pagination.totalPages > 1 && (
-                <div className="pagination-bar">
+                <nav className="pagination-bar" aria-label="Pagination">
                   <button
                     type="button"
-                    className="btn btn-secondary"
+                    className="btn btn-secondary btn-sm"
                     disabled={!pagination.hasPrevPage}
                     onClick={() =>
                       updateUrlParams({ page: Math.max(1, urlPage - 1) }, false)
                     }
                   >
-                    Previous
+                    &larr; Previous
                   </button>
                   <span className="pagination-info">
                     Page {pagination.currentPage} of {pagination.totalPages}
                   </span>
                   <button
                     type="button"
-                    className="btn btn-secondary"
+                    className="btn btn-secondary btn-sm"
                     disabled={!pagination.hasNextPage}
                     onClick={() =>
                       updateUrlParams({ page: urlPage + 1 }, false)
                     }
                   >
-                    Next
+                    Next &rarr;
                   </button>
-                </div>
+                </nav>
               )}
             </>
           )}

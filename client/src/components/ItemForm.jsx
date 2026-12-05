@@ -163,14 +163,46 @@ function ItemForm({
                     }
                   }}
                 >
-                  <strong>
-                    {isLost ? "I Lost Something" : "I Found Something"}
-                  </strong>
-                  <span>
-                    {isLost
-                      ? "Looking for a misplaced item"
-                      : "Helping return an item to its owner"}
+                  <span className="type-toggle-icon" aria-hidden="true">
+                    {isLost ? (
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <circle cx="11" cy="11" r="7" />
+                        <line x1="20" y1="20" x2="16.2" y2="16.2" />
+                      </svg>
+                    ) : (
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    )}
                   </span>
+                  <div className="type-toggle-copy">
+                    <strong>
+                      {isLost ? "I Lost Something" : "I Found Something"}
+                    </strong>
+                    <span>
+                      {isLost
+                        ? "Looking for a misplaced item"
+                        : "Helping return an item to its owner"}
+                    </span>
+                  </div>
                 </button>
               );
             })}
@@ -348,25 +380,31 @@ function ItemForm({
         />
       </div>
 
-      <div className="action-row">
-        <button
-          type="submit"
-          className="btn btn-primary"
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? submittingLabel : submitLabel}
-        </button>
+      <div className="item-form-submit-bar">
+        <p className="item-form-submit-note">
+          You can edit details or mark this report resolved later from My Reports.
+        </p>
 
-        {typeof onCancel === "function" && (
+        <div className="action-row" style={{ marginTop: 0 }}>
+          {typeof onCancel === "function" && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={onCancel}
+              disabled={isSubmitting}
+            >
+              Cancel
+            </button>
+          )}
+
           <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={onCancel}
+            type="submit"
+            className="btn btn-primary btn-lg"
             disabled={isSubmitting}
           >
-            Cancel
+            {isSubmitting ? submittingLabel : submitLabel}
           </button>
-        )}
+        </div>
       </div>
     </form>
   );

@@ -1,5 +1,5 @@
 // ============================================================
-// components/ContactDialog.jsx -- Contact Reporter Modal
+// components/ContactDialog.jsx -- Authorized Contact Modal
 // ============================================================
 
 import { useState } from "react";
@@ -21,7 +21,6 @@ function ContactDialog({ isOpen, item, onClose }) {
   const [serverError, setServerError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [isSending, setIsSending] = useState(false);
-  const [copiedEmail, setCopiedEmail] = useState(false);
 
   if (!isOpen || !item) {
     return null;
@@ -33,32 +32,11 @@ function ContactDialog({ isOpen, item, onClose }) {
       ? item.createdBy
       : null;
   const reporterName = reporter?.name || "Campus Member";
-  const reporterEmail = reporter?.email || "";
-
-  const mailSubject = encodeURIComponent(
-    `${isLost ? "Found your item" : "Regarding found item"}: ${item.title}`
-  );
-  const mailBody = encodeURIComponent(
-    `Hi ${reporterName},\n\nI saw your ${item.type} report for "${item.title}" (${item.location}) on Findly.\n\n`
-  );
-
-  async function handleCopyEmail() {
-    if (!reporterEmail || !navigator.clipboard) return;
-    try {
-      await navigator.clipboard.writeText(reporterEmail);
-      setCopiedEmail(true);
-      showToast("Reporter email copied to clipboard.", "info");
-      setTimeout(() => setCopiedEmail(false), 2000);
-    } catch {
-      setCopiedEmail(false);
-    }
-  }
 
   function handleClose() {
     setFieldError("");
     setServerError("");
     setSuccessMessage("");
-    setCopiedEmail(false);
     onClose();
   }
 
@@ -107,7 +85,7 @@ function ContactDialog({ isOpen, item, onClose }) {
         <div className="contact-dialog-header">
           <div>
             <h2 id="contact-dialog-title">
-              {isLost ? "I Found This Item" : "Contact Finder"}
+              {isLost ? "I Found This Item" : "This Item Is Mine"}
             </h2>
             <p className="muted-text" style={{ marginBottom: 0 }}>
               {item.title} ({item.location})
@@ -124,38 +102,24 @@ function ContactDialog({ isOpen, item, onClose }) {
 
         <div className="contact-reporter-box">
           <p className="contact-reporter-label">
-            {isLost ? "Reported Lost By" : "Found By"}
+            {isLost ? "Reported Lost By" : "Reported Found By"}
           </p>
-          <p className="contact-reporter-name">{reporterName}</p>
-          {reporterEmail && (
-            <>
-              <p className="contact-reporter-email">{reporterEmail}</p>
-              <div className="contact-email-actions">
-                <a
-                  href={`mailto:${reporterEmail}?subject=${mailSubject}&body=${mailBody}`}
-                  className="btn btn-secondary btn-sm"
-                >
-                  Open Email App
-                </a>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={handleCopyEmail}
-                >
-                  {copiedEmail ? "Email Copied" : "Copy Email"}
-                </button>
-              </div>
-            </>
-          )}
+          <p className="contact-reporter-name" style={{ marginBottom: 0 }}>
+            {reporterName}
+          </p>
+          <span className="field-hint" style={{ marginTop: "0.2rem" }}>
+            Messages are delivered securely to the report owner. Personal contact
+            information is kept private until pickup is coordinated.
+          </span>
         </div>
 
         <div className="contact-divider">
           {isAuthenticated ? (
             <form onSubmit={handleSubmit} noValidate>
               <p className="muted-text">
-                Send an in-app message as <strong>{user.name}</strong> (
-                {user.email}). The reporter will see your email and message on
-                their report page.
+                Sending as <strong>{user.name}</strong>. The report owner will
+                receive your message and registered contact details on their
+                report page.
               </p>
 
               <ErrorMessage message={serverError} />
@@ -168,14 +132,14 @@ function ContactDialog({ isOpen, item, onClose }) {
 
               <div className="form-group">
                 <label htmlFor="contact-details-input">
-                  Phone or Campus Pickup Location (optional)
+                  Preferred Pickup Spot or Contact Note (optional)
                 </label>
                 <input
                   id="contact-details-input"
                   type="text"
                   value={contactDetails}
                   onChange={(e) => setContactDetails(e.target.value)}
-                  placeholder="e.g. Left at Library Desk, or phone number"
+                  placeholder="e.g. Left at Library Front Desk, or alternate contact"
                   maxLength={120}
                   disabled={isSending}
                 />
@@ -193,8 +157,8 @@ function ContactDialog({ isOpen, item, onClose }) {
                   }}
                   placeholder={
                     isLost
-                      ? "Explain where you found the item and how to coordinate pickup."
-                      : "Share identifying details so the finder knows it belongs to you."
+                      ? "Share where you found the item and where it can be picked up safely."
+                      : "Describe identifying details (color, stickers, contents) so the finder can verify ownership."
                   }
                   maxLength={500}
                   disabled={isSending}
@@ -232,8 +196,8 @@ function ContactDialog({ isOpen, item, onClose }) {
           ) : (
             <div className="contact-login-prompt">
               <p className="muted-text">
-                You can email {reporterName} directly above, or log in to send
-                an in-app message with your contact details.
+                Log in to send a verified contact message to {reporterName}. This
+                keeps community member contact details private from public view.
               </p>
               <Link
                 to="/login"
@@ -241,7 +205,7 @@ function ContactDialog({ isOpen, item, onClose }) {
                 className="btn btn-primary btn-sm"
                 onClick={handleClose}
               >
-                Log In to Send Message
+                Log In to Contact Reporter
               </Link>
             </div>
           )}

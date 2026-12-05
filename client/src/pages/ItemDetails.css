@@ -1,50 +1,173 @@
 /* ============================================================
-   pages/ItemDetails.css -- Findly Item Detail Page Layout
+   pages/ItemDetails.css -- Findly Marketplace Product Detail Page
    ============================================================ */
+
+.detail-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+
+.detail-top-meta {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.detail-card {
+  padding: 1.75rem;
+}
 
 .detail-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: 2rem;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 2.25rem;
   align-items: start;
 }
 
+.detail-media-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
 .detail-media {
-  background-color: var(--color-sage-soft);
+  position: relative;
+  background-color: var(--color-bg-page);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   overflow: hidden;
+  aspect-ratio: 4 / 3;
+}
+
+.detail-media-badge {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.9rem;
 }
 
 .detail-image {
   width: 100%;
-  max-height: 460px;
+  height: 100%;
   object-fit: cover;
 }
 
 .detail-no-image {
-  min-height: 280px;
+  height: 100%;
+  min-height: 300px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.65rem;
+  gap: 0.7rem;
+  background-color: var(--color-sage-soft);
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
+}
+
+.detail-media-caption {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.detail-badge-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.detail-category-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-brand);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .detail-content h1 {
-  font-size: 2.05rem;
-  line-height: 1.15;
-  margin-top: 0.85rem;
-  margin-bottom: 0.85rem;
+  font-size: 2.2rem;
+  line-height: 1.14;
+  margin-bottom: 0.75rem;
 }
 
 .detail-description {
   color: var(--color-text-secondary);
-  font-size: 0.98rem;
-  margin-bottom: 1.35rem;
+  font-size: 1rem;
+  line-height: 1.65;
+  margin-bottom: 1.45rem;
   white-space: pre-line;
+}
+
+.detail-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 1.25rem;
+  padding: 1.15rem 1.2rem;
+  background-color: var(--color-bg-page);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  margin-bottom: 1.4rem;
+}
+
+.detail-spec-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.detail-spec-item dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.detail-spec-item dd {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  word-break: break-word;
+}
+
+.detail-action-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.15rem;
+  padding: 1.15rem 1.25rem;
+  background-color: var(--color-sage-soft);
+  border: 1px solid var(--color-brand-border);
+  border-radius: var(--radius-md);
+}
+
+.detail-action-callout h3 {
+  font-family: var(--font-serif);
+  font-size: 1.22rem;
+  font-weight: 400;
+  margin-bottom: 0.25rem;
+}
+
+.detail-action-callout .btn {
+  flex-shrink: 0;
+}
+
+.detail-resolved-note {
+  padding: 0.95rem 1.1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-page);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: 0.92rem;
 }
 
 .detail-owner-box {
@@ -53,8 +176,13 @@
   border-top: 1px solid var(--color-border);
 }
 
-.detail-owner-box .action-row {
-  margin-top: 0.65rem;
+.detail-owner-heading {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+  margin-bottom: 0.65rem;
 }
 
 .detail-responses-card {
@@ -97,12 +225,27 @@
 }
 
 @media (max-width: 860px) {
+  .detail-card {
+    padding: 1.25rem;
+  }
+
   .detail-layout {
     grid-template-columns: 1fr;
-    gap: 1.25rem;
+    gap: 1.35rem;
   }
 
   .detail-content h1 {
-    font-size: 1.7rem;
+    font-size: 1.75rem;
+  }
+
+  .detail-action-callout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 480px) {
+  .detail-specs-grid {
+    grid-template-columns: 1fr;
   }
 }
